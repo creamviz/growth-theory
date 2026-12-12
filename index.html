@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>育儿成长理论库 · growth-theory</title>
+<!-- 版本：v1.0 2026-12-12 首版：内容全部实时读取仓库内 md / csv，改文件即更新 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Noto+Sans+SC:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script src="marked.min.js"></script>
+<style>
+/* ===1 Token=== */
+:root{
+  --bg-page:#EAECF0;--bg-body:#F4F5F8;--bg:#FFFFFF;
+  --sh-up:0 2px 8px rgba(0,0,0,.10),0 1px 3px rgba(0,0,0,.06);--sh-sm:0 1px 4px rgba(0,0,0,.10);--sh-in:inset 0 1px 4px rgba(0,0,0,.08);
+  --line:#D0D5DD;--line-soft:rgba(206,201,192,.4);
+  --t1:#0D1117;--t2:#1F2937;--tm:#4B5563;--t3:#9CA3AF;
+  --accent:#5470c6;--accent-dark:#3f56a8;--accent-light:rgba(84,112,198,.12);
+  --accent-grad:linear-gradient(135deg,#5470c6 0%,#7bc6e6 100%);
+  --lake:#7bc6e6;--lake-light:rgba(123,198,230,.16);
+  --red:#ee6666;--red-light:rgba(238,102,102,.12);
+  --amber:#fac858;--amber-text:#b06000;--amber-light:rgba(250,200,88,.18);
+  --purple:#9a60b4;--purple-light:rgba(154,96,180,.12);
+  --coral:#ff9f7f;--coral-light:rgba(255,159,127,.16);
+  --side:#26305e;--side-t:rgba(255,255,255,.78);
+  --gap-md:16px;--r-sm:12px;--r-md:18px;--r-lg:24px;
+  --font-d:'Nunito',sans-serif;--font-b:'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+}
+/* ===2 基础=== */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-b);background:var(--bg-body);color:var(--t2);font-size:14px;line-height:1.7}
+a{color:var(--accent)}
+/* ===3 组件=== */
+.btn{padding:8px 16px;border:none;border-radius:var(--r-sm);font-weight:700;font-size:13px;cursor:pointer;background:var(--bg);color:var(--tm);box-shadow:var(--sh-sm);transition:.18s;font-family:var(--font-b);min-height:36px}
+.btn:hover{color:var(--accent);transform:translateY(-1px)}
+.btn.active{color:var(--accent);background:var(--accent-light);box-shadow:var(--sh-in)}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-dark);color:#fff}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
+.sec-l{display:flex;align-items:center;gap:11px}
+.sec-badge{font-family:var(--font-d);font-size:15px;font-weight:900;color:#fff;background:var(--accent-grad);width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(84,112,198,.35)}
+.sec-title{font-size:19px;color:var(--t1);font-weight:900}.sec-meta{font-size:12px;color:var(--tm);font-weight:700}
+.card{background:var(--bg);box-shadow:var(--sh-up);border-radius:var(--r-md);padding:15px 17px}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;gap:8px}
+.ct{font-size:14px;font-weight:900;color:var(--t1);display:flex;align-items:center;gap:8px}
+.ct::before{content:'';width:3px;height:14px;border-radius:2px;flex-shrink:0;background:var(--accent-grad)}
+.cm{font-size:11px;font-weight:700;color:var(--tm)}.cap{font-size:12px;color:var(--tm);margin:2px 0 8px;line-height:1.6}
+.kpi-card{background:var(--bg);box-shadow:var(--sh-up);border-radius:var(--r-md);padding:15px 17px;position:relative}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--r-md) var(--r-md) 0 0}
+.kc-blue::before{background:linear-gradient(90deg,#5470c6,#8fa3df)}.kc-lake::before{background:linear-gradient(90deg,#7bc6e6,#b8e4f5)}
+.kc-yellow::before{background:linear-gradient(90deg,#fac858,#fde09a)}.kc-purple::before{background:linear-gradient(90deg,#9a60b4,#c49ad4)}
+.kc-coral::before{background:linear-gradient(90deg,#ff9f7f,#ffc8b0)}
+.kl{font-size:12px;font-weight:700;color:var(--tm);margin-top:4px}
+.kn{font-family:var(--font-d);font-size:2.2rem;font-weight:800;line-height:1.1;margin:5px 0 3px;color:var(--t1)}.kn small{font-size:.95rem;font-weight:700;color:var(--tm)}
+.kd{font-size:11px;font-weight:700;color:var(--tm)}
+.ki{position:absolute;top:15px;right:15px;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.25rem}
+.kc-blue .ki{background:var(--accent-light)}.kc-lake .ki{background:var(--lake-light)}.kc-yellow .ki{background:var(--amber-light)}.kc-purple .ki{background:var(--purple-light)}.kc-coral .ki{background:var(--coral-light)}
+.badge{font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;display:inline-block;white-space:nowrap}
+.bb{background:var(--accent-light);color:var(--accent)}.bl{background:var(--lake-light);color:#2d7fa3}
+.ba{background:var(--amber-light);color:var(--amber-text)}.br{background:var(--red-light);color:var(--red)}
+.bp{background:var(--purple-light);color:var(--purple)}.bg{background:#F1F2F6;color:#6b7088}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:12px;font-weight:900;color:var(--tm);padding:10px 12px;border-bottom:2px solid var(--line);text-align:left;white-space:nowrap}
+.tbl td{font-size:13px;font-weight:600;color:var(--t2);padding:10px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+.tbl tr:hover td{background:rgba(84,112,198,.04)}.tbl-wrap{overflow-x:auto}
+.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:12.5px;font-weight:800;color:var(--t2)}
+.input,.select{width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:13.5px;font-family:var(--font-b);color:var(--t1);background:#fff;min-height:38px}
+.input:focus,.select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-light)}
+.field .hint{font-size:11.5px;color:var(--tm)}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;align-items:center;justify-content:center}.modal-bg.on{display:flex}
+.modal{background:#fff;border-radius:20px;padding:26px 28px;width:560px;max-width:92vw;box-shadow:0 20px 60px rgba(0,0,0,.2);display:flex;flex-direction:column;gap:12px}
+.toast{position:fixed;left:50%;top:24px;transform:translateX(-50%);background:#0D1117;color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:700;z-index:2000}
+.cv-mark{font-family:var(--font-d);font-size:11px;font-weight:800;color:#fff;opacity:.85}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line-soft);margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:9px 16px;font-size:13px;font-weight:800;color:var(--tm);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:.18s}
+.tab:hover{color:var(--accent)}.tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.tab .cnt{margin-left:6px;font-family:var(--font-d);font-size:11px;background:var(--accent-light);color:var(--accent);padding:1px 7px;border-radius:10px}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.toolbar .grow{flex:1}
+.search{position:relative;min-width:220px}.search .input{padding-left:32px}
+.search::before{content:'🔍';position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.6}
+.empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:40px 16px;color:var(--tm);font-size:13px;font-weight:700;text-align:center}.empty .ico{font-size:2rem;opacity:.5}
+.prog{height:8px;border-radius:8px;background:var(--accent-light);overflow:hidden}.prog>i{display:block;height:100%;border-radius:8px;background:var(--accent-grad)}
+/* 组件：E编号引用标签 */
+.eref{font-family:var(--font-d);font-size:11px;font-weight:800;padding:1px 7px;border-radius:10px;background:var(--accent-light);color:var(--accent);cursor:pointer;border:none;margin:0 1px}
+.eref:hover{background:var(--accent);color:#fff}
+/* 组件：闪卡 */
+.flash{min-height:220px;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.flash .q{font-size:17px;font-weight:900;color:var(--t1)}
+.flash .fside{padding:14px 16px;border-radius:var(--r-sm);font-size:14px;line-height:1.75}
+.flash .novice{background:var(--amber-light);color:var(--t2)}.flash .expert{background:var(--accent-light);color:var(--t2)}
+/* 组件：勾选项 */
+.chk{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid var(--line-soft);cursor:pointer}
+.chk input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex-shrink:0}
+.chk.done span{color:var(--t3);text-decoration:line-through}
+.chk .d{font-family:var(--font-d);font-weight:800;color:var(--accent);min-width:34px}
+/* 组件：markdown 正文 */
+.md h1{font-size:24px;font-weight:900;color:var(--t1);margin:4px 0 12px}
+.md h2{font-size:19px;font-weight:900;color:var(--t1);margin:26px 0 10px;padding-left:12px;border-left:4px solid var(--accent)}
+.md h3{font-size:15.5px;font-weight:900;color:var(--t1);margin:18px 0 6px}
+.md p,.md li{font-size:14px;color:var(--t2)}.md p{margin:6px 0}.md ul,.md ol{padding-left:22px;margin:6px 0}
+.md blockquote{background:var(--lake-light);border-left:4px solid var(--lake);padding:8px 14px;border-radius:8px;margin:10px 0;color:var(--tm);font-size:13px}
+.md blockquote p{color:var(--tm);font-size:13px;margin:2px 0}
+.md table{width:100%;border-collapse:collapse;margin:10px 0;display:block;overflow-x:auto}
+.md th{font-size:12px;font-weight:900;color:var(--tm);padding:9px 10px;border-bottom:2px solid var(--line);text-align:left;white-space:nowrap;background:var(--bg-body)}
+.md td{font-size:13px;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+.md code{font-size:12.5px;background:var(--bg-body);padding:1px 6px;border-radius:6px}
+.md pre{background:var(--bg-body);padding:12px 14px;border-radius:10px;overflow-x:auto;margin:8px 0}.md pre code{background:none;padding:0}
+.md hr{border:none;border-top:1px dashed var(--line);margin:20px 0}
+.md strong{color:var(--t1)}
+/* ===4 布局=== */
+.app{display:flex;min-height:100vh}
+.side{width:220px;background:var(--side);color:#fff;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;flex-shrink:0}
+.logo{padding:20px 18px 14px;font-weight:900;font-size:16px;line-height:1.35}.logo small{display:block;font-family:var(--font-d);font-size:11px;color:var(--side-t);font-weight:800;margin-top:2px}
+.nav{flex:1;overflow-y:auto;padding:6px 10px}
+.nav .grp{font-size:11px;color:var(--side-t);font-weight:800;padding:12px 10px 4px;letter-spacing:1px}
+.nav a{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:10px;color:var(--side-t);text-decoration:none;font-size:13.5px;font-weight:700}
+.nav a:hover{background:rgba(255,255,255,.08);color:#fff}.nav a.on{background:var(--accent);color:#fff}
+.side-foot{padding:14px 18px;font-size:11px;color:var(--side-t);border-top:1px solid rgba(255,255,255,.1)}
+.main{flex:1;min-width:0;padding:20px 24px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.top h1{font-size:24px;font-weight:900;color:var(--t1)}.top .sub{font-size:12px;color:var(--tm);font-weight:700}
+.stack{display:flex;flex-direction:column;gap:var(--gap-md)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap-md)}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap-md)}
+.g64{display:grid;grid-template-columns:6fr 4fr;gap:var(--gap-md)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+@media(max-width:1100px){.g2,.g4,.g64{grid-template-columns:1fr}}
+@media(max-width:768px){
+  .app{flex-direction:column}.side{width:100%;height:auto;position:fixed;bottom:0;top:auto;z-index:900;flex-direction:row}
+  .logo,.side-foot,.nav .grp{display:none}.nav{display:flex;overflow-x:auto;padding:6px}
+  .nav a{flex-direction:column;gap:0;font-size:11px;padding:6px 10px;white-space:nowrap}
+  .main{padding:14px 12px 90px}.modal-bg{align-items:flex-end}.modal{border-radius:20px 20px 0 0;max-width:100vw;width:100%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo">育儿成长理论库<small>growth-theory</small></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot"><div id="ver"></div><div class="cv-mark">© CreamViz by Alin</div></div>
+  </aside>
+  <main class="main"><div class="top"><div><h1 id="title"></h1><div class="sub" id="subtitle"></div></div></div><div id="view" class="stack"></div></main>
+</div>
+<div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
+
+<script>
+// ===1 CONFIG===
+const CONFIG={
+  version:'站点 v1.0',
+  store:'gt.v1',
+  files:{skeleton:'01-理论骨架.md',cards:'02-理论卡.md',stages:'03-阶段地图.md',evidence:'04-证据分级.md',myths:'05-误区与黑话.md',mapping:'06-系统映射.md',path:'07-30天学习路径.md',log:'CHANGELOG.md',readme:'README.md',csv:'evidence.csv'},
+  // 阶段只定义年龄边界和 md 里的标题前缀，内容全部从 03-阶段地图.md 读取
+  stages:[{max:12,key:'0–1 岁'},{max:36,key:'1–3 岁'},{max:72,key:'3–6 岁'},{max:144,key:'6–12 岁'},{max:216,key:'12–18 岁'}],
+  grades:{A:{label:'A 强',cls:'bb'},B:{label:'B 中',cls:'bl'},C:{label:'C 弱/理论',cls:'bp'},X:{label:'X 已修正',cls:'br'}},
+  routes:[
+    {id:'home',name:'工作台',ico:'🏠',grp:'使用'},
+    {id:'child',name:'我家孩子',ico:'👶',grp:'使用'},
+    {id:'path',name:'30天路径',ico:'🗓️',grp:'使用'},
+    {id:'myths',name:'误区闪卡',ico:'🃏',grp:'使用'},
+    {id:'check',name:'爆文五问',ico:'🔎',grp:'使用'},
+    {id:'skeleton',name:'理论骨架',ico:'🧭',grp:'学习',file:'skeleton'},
+    {id:'cards',name:'理论卡',ico:'📇',grp:'学习',file:'cards'},
+    {id:'stages',name:'阶段地图',ico:'🗺️',grp:'学习',file:'stages'},
+    {id:'evidence',name:'证据库',ico:'📚',grp:'学习'},
+    {id:'mythdoc',name:'误区与黑话',ico:'⚠️',grp:'学习',file:'myths'},
+    {id:'mapping',name:'系统映射',ico:'🧩',grp:'学习',file:'mapping'},
+    {id:'log',name:'更新记录',ico:'📝',grp:'学习',file:'log'}
+  ]
+};
+// ===2 utils===
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2500);}
+function openModal(html){$('#modal').innerHTML=html;$('#modalBg').classList.add('on');}
+function closeModal(){$('#modalBg').classList.remove('on');}
+async function load(name){
+  if(DATA[name]!==undefined) return DATA[name];
+  const r=await fetch(encodeURI(CONFIG.files[name])+'?t='+Date.now());
+  if(!r.ok) throw new Error(CONFIG.files[name]+' 读取失败');
+  return DATA[name]=await r.text();
+}
+function parseCSV(text){
+  const rows=[];let row=[],cur='',q=false;text=text.replace(/^﻿/,'');
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+    else if(c==='"')q=true;else if(c===','){row.push(cur);cur='';}
+    else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur='';}else if(c!=='\r')cur+=c;}
+  if(cur||row.length){row.push(cur);rows.push(row);}
+  const h=rows.shift();return rows.filter(r=>r.length>1).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]])));
+}
+// 按 "## " 切分 md，返回 [{title, body}]
+function sections(md,level='## '){
+  const out=[];let cur=null;
+  md.split('\n').forEach(l=>{if(l.startsWith(level)){cur={title:l.slice(level.length).trim(),body:''};out.push(cur);}else if(cur)cur.body+=l+'\n';});
+  return out;
+}
+function render(md){
+  let html=marked.parse(md);
+  // [E10] / `[E10][E11]` → 可点击标签
+  html=html.replace(/<code>((?:\[E\d+\])+)<\/code>/g,(m,g)=>g.replace(/\[(E\d+)\]/g,(x,id)=>`<button class="eref" data-e="${id}">${id}</button>`));
+  // 仓库内 md 链接 → 站内路由
+  Object.entries(CONFIG.files).forEach(([k,f])=>{const r=CONFIG.routes.find(x=>x.file===k);const target=r?r.id:(k==='evidence'?'evidence':k==='path'?'path':'home');
+    html=html.split(`href="${encodeURI(f)}"`).join(`href="#/${target}"`).split(`href="${f}"`).join(`href="#/${target}"`);});
+  return `<div class="md">${html}</div>`;
+}
+// ===3 state 与存储===
+const DATA={};
+const S=(()=>{try{return JSON.parse(localStorage.getItem(CONFIG.store))||{};}catch(e){return {};}})();
+S.done=S.done||{};S.myth=S.myth||{};
+function save(){try{localStorage.setItem(CONFIG.store,JSON.stringify(S));}catch(e){}}
+// ===4 业务规则===
+function ageMonths(birth){if(!birth)return null;const b=new Date(birth),n=new Date();if(isNaN(b))return null;return (n.getFullYear()-b.getFullYear())*12+(n.getMonth()-b.getMonth())-(n.getDate()<b.getDate()?1:0);}
+function stageOf(m){if(m===null||m<0)return null;return CONFIG.stages.find(s=>m<s.max)||null;}
+function ageText(m){return m<24?`${m} 个月`:`${Math.floor(m/12)} 岁 ${m%12} 个月`;}
+function pathItems(md){
+  const items=[];
+  md.split('\n').forEach(l=>{let m=l.match(/^\|\s*(D\d+(?:–\d+)?)\s*\|\s*(.+?)\s*\|\s*$/);if(m)items.push({id:m[1],text:m[2]});
+    m=l.match(/^- \[ \] (.+)$/);if(m)items.push({id:'能力:'+m[1].slice(0,16),text:m[1],cap:true});});
+  return items;
+}
+function progress(items){const d=items.filter(i=>S.done[i.id]).length;return {d,t:items.length,p:items.length?Math.round(d/items.length*100):0};}
+function myths(md){
+  return sections(md,'### ').filter(s=>s.title.startsWith('陷阱')).map(s=>{
+    const nov=(s.body.match(/\*\*新手以为\*\*[：:](.+)/)||[])[1]||'';const exp=(s.body.match(/\*\*业内人认为\*\*[：:](.+)/)||[])[1]||'';
+    return {title:s.title,nov:nov.trim(),exp:exp.trim()};});
+}
+// ===5 渲染===
+async function evidenceRows(){return parseCSV(await load('csv'));}
+function gradeBadge(g){const c=CONFIG.grades[g]||{label:g,cls:'bg'};return `<span class="badge ${c.cls}">${c.label}</span>`;}
+function head(n,t,meta=''){return `<div class="sec-head"><div class="sec-l"><span class="sec-badge">${n}</span><span class="sec-title">${t}</span></div><div class="sec-meta">${meta}</div></div>`;}
+
+const VIEWS={
+  async home(){
+    const [ev,pm,sk]=await Promise.all([evidenceRows(),load('path'),load('skeleton')]);
+    const pr=progress(pathItems(pm));const m=ageMonths(S.birth),st=stageOf(m);
+    const meta=sections(sk).find(s=>s.title.includes('元问题'));
+    const qs=meta?[...meta.body.matchAll(/^\d+\.\s+\*\*(.+?)\*\*（(.+?)）/gm)].map(x=>({q:x[1],t:x[2]})):[];
+    return `
+    <div class="g4">
+      <div class="kpi-card kc-blue"><div class="kl">证据来源</div><div class="kn">${ev.length}<small>条</small></div><div class="kd">DOI 全部核验</div><div class="ki">📚</div></div>
+      <div class="kpi-card kc-lake"><div class="kl">A 级强证据</div><div class="kn">${ev.filter(e=>e.grade==='A').length}<small>条</small></div><div class="kd">可作为默认推荐</div><div class="ki">🎯</div></div>
+      <div class="kpi-card kc-coral"><div class="kl">已被修正的说法</div><div class="kn">${ev.filter(e=>e.grade==='X').length}<small>条</small></div><div class="kd">放进误区，不推荐</div><div class="ki">⚠️</div></div>
+      <div class="kpi-card kc-purple"><div class="kl">我的 30 天进度</div><div class="kn">${pr.p}<small>%</small></div><div class="kd">${pr.d} / ${pr.t} 项</div><div class="ki">🗓️</div></div>
+    </div>
+    <div class="g64">
+      <div class="card">${head(1,'五个元问题','所有育儿争论都能归到这里')}
+        ${qs.map(x=>`<div class="chk" style="cursor:default"><span class="d">?</span><span><b>${esc(x.q)}</b>　<span class="badge bg">${esc(x.t)}</span></span></div>`).join('')}
+        <div style="margin-top:12px"><a class="btn" href="#/skeleton">看五层理论框架 →</a></div></div>
+      <div class="card">${head(2,'我家孩子现在在哪')}
+        ${st?`<div class="cap">孩子 ${ageText(m)}，处于</div><div style="font-size:26px;font-weight:900;color:var(--t1)">${st.key}</div>
+          <div style="margin-top:12px"><a class="btn btn-primary" href="#/child">看这个阶段该做什么 →</a></div>`
+          :`<div class="empty"><div class="ico">👶</div>还没填孩子的出生日期<a class="btn btn-primary" href="#/child">去填写</a></div>`}
+      </div>
+    </div>
+    <div class="card">${head(3,'怎么用这个网站')}
+      <div class="cap">左侧「使用」是工具：按孩子年龄看阶段任务、30 天学习打卡、误区闪卡、判断育儿文章。「学习」是完整资料，正文里的 <button class="eref">E10</button> 这类标签可以点开看出处和证据等级。<br>所有内容实时读取 GitHub 仓库里的文件，仓库更新后这里自动更新。你的打卡和孩子生日只存在你自己的浏览器里。</div>
+    </div>`;
+  },
+  async child(){
+    const md=await load('stages');const m=ageMonths(S.birth),st=stageOf(m);
+    const secs=sections(md);const guard=secs.find(s=>s.title.includes('护栏'));
+    const cur=st?secs.find(s=>s.title.startsWith(st.key)):null;
+    return `<div class="card"><div class="g2" style="align-items:end">
+      <div class="field"><label>孩子出生日期</label><input class="input" type="date" id="birth" value="${esc(S.birth||'')}"><div class="hint">只保存在你的浏览器里，不会上传</div></div>
+      <div class="field"><label>或直接选择阶段</label><select class="select" id="pick"><option value="">按出生日期自动判断</option>${CONFIG.stages.map(s=>`<option ${S.pick===s.key?'selected':''}>${s.key}</option>`).join('')}</select></div>
+    </div></div>
+    ${(()=>{const key=S.pick||(st&&st.key);const sec=key&&secs.find(s=>s.title.startsWith(key));
+      if(!sec)return `<div class="card"><div class="empty"><div class="ico">👶</div>${m!==null&&m>=216?'孩子已满 18 岁，超出本库范围':'填写出生日期或选择阶段，这里会显示该阶段的核心任务和父母动作'}</div></div>`;
+      return `<div class="card">${head('★',sec.title,m!==null&&!S.pick?'孩子 '+ageText(m):'')}${render(sec.body)}</div>`;})()}
+    ${guard?`<div class="card">${head('!',guard.title)}${render(guard.body)}</div>`:''}`;
+  },
+  async path(){
+    const md=await load('path');const items=pathItems(md);const pr=progress(items);
+    const weeks=sections(md).filter(s=>/^第/.test(s.title));const caps=items.filter(i=>i.cap);
+    return `<div class="card"><div class="ch"><div class="ct">总进度</div><div class="cm">${pr.d} / ${pr.t} 项 · ${pr.p}%</div></div><div class="prog"><i style="width:${pr.p}%"></i></div></div>
+    ${weeks.map((w,i)=>{const its=pathItems(w.body);const goal=(w.body.match(/\*\*目标\*\*[：:](.+)/)||[])[1]||'';const p=progress(its);
+      return `<div class="card">${head(i+1,w.title,`${p.d}/${p.t}`)}<div class="cap">${esc(goal)}</div>${its.map(it=>chk(it)).join('')}</div>`;}).join('')}
+    <div class="card">${head('✓','30 天后的能力清单',`${progress(caps).d}/${caps.length}`)}${caps.map(it=>chk(it,true)).join('')}</div>`;
+  },
+  async myths(){
+    const list=myths(await load('myths'));if(!list.length)return `<div class="card"><div class="empty">没有读到误区内容</div></div>`;
+    S.mi=Math.min(S.mi||0,list.length-1);const it=list[S.mi];const shown=S.mshow===S.mi;
+    const knew=Object.values(S.myth).filter(v=>v==='knew').length,fell=Object.values(S.myth).filter(v=>v==='fell').length;
+    return `<div class="card"><div class="ch"><div class="ct">第 ${S.mi+1} / ${list.length} 张</div><div class="cm">我早知道 ${knew} · 我以前也信过 ${fell}</div></div>
+      <div class="flash"><div class="q">${esc(it.title)}</div>
+        <div class="fside novice"><b>很多人以为：</b>${render(it.nov).replace(/<\/?div[^>]*>|<\/?p>/g,'')}</div>
+        ${shown?`<div class="fside expert"><b>业内人认为：</b>${render(it.exp).replace(/<\/?div[^>]*>|<\/?p>/g,'')}</div>`:`<button class="btn btn-primary" data-act="reveal">翻面看业内人怎么说</button>`}
+      </div>
+      ${shown?`<div class="toolbar" style="margin-top:12px"><button class="btn" data-act="fell">我以前也信过</button><button class="btn" data-act="knew">我早知道</button><span class="grow"></span><button class="btn" data-act="prev">上一张</button><button class="btn btn-primary" data-act="next">下一张</button></div>`:''}
+    </div><div class="cap">完整论证见 <a href="#/mythdoc">误区与黑话</a>。</div>`;
+  },
+  async check(){
+    const md=await load('myths');const sec=sections(md).find(s=>s.title.includes('五个问题'));
+    const qs=sec?[...sec.body.matchAll(/^\d+\.\s+(.+)$/gm)].map(x=>x[1]):[];S.ck=S.ck||{};
+    const yes=qs.filter((q,i)=>S.ck[i]).length;
+    const verdict=yes>=4?['bb','可信度较高，可以参考']:yes>=2?['ba','部分可信，别照单全收']:['br','可信度低，当观点看即可'];
+    return `<div class="card">${head(1,'拆一篇育儿文章','逐条判断，勾选「文章做到了」的项')}
+      <div class="field" style="margin-bottom:10px"><label>文章标题或链接（可选）</label><input class="input" id="art" value="${esc(S.art||'')}" placeholder="例如：哈佛研究证明，3岁前不做这件事孩子会……"></div>
+      ${qs.map((q,i)=>`<label class="chk ${S.ck[i]?'':''}"><input type="checkbox" data-ck="${i}" ${S.ck[i]?'checked':''}><span>${render(q).replace(/<\/?div[^>]*>|<\/?p>/g,'')}</span></label>`).join('')}
+      <div class="toolbar" style="margin-top:14px"><span class="badge ${verdict[0]}" style="font-size:13px;padding:5px 14px">${yes} / ${qs.length} · ${verdict[1]}</span><span class="grow"></span><button class="btn" data-act="ckreset">清空，拆下一篇</button></div>
+    </div>`;
+  },
+  async evidence(){
+    const rows=await evidenceRows();const f=S.ef||'全部',q=(S.eq||'').toLowerCase();
+    const tabs=['全部',...Object.keys(CONFIG.grades)];
+    const list=rows.filter(r=>(f==='全部'||r.grade===f)&&(!q||Object.values(r).join(' ').toLowerCase().includes(q)));
+    return `<div class="card"><div class="tabs">${tabs.map(t=>`<div class="tab ${f===t?'on':''}" data-ef="${t}">${t==='全部'?'全部':CONFIG.grades[t].label}<span class="cnt">${t==='全部'?rows.length:rows.filter(r=>r.grade===t).length}</span></div>`).join('')}</div>
+      <div class="toolbar"><div class="search"><input class="input" id="eq" placeholder="搜作者、结论、类型…" value="${esc(S.eq||'')}"></div><span class="grow"></span><a class="btn" href="${CONFIG.files.csv}" download>下载 CSV</a></div>
+      <div class="tbl-wrap"><table class="tbl"><tr><th>编号</th><th>出处</th><th>支撑的结论</th><th>类型</th><th>等级</th><th>阅读深度</th></tr>
+      ${list.map(r=>`<tr><td><button class="eref" data-e="${r.id}">${r.id}</button></td><td><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.source)}</a></td><td>${esc(r.claim)}</td><td>${esc(r.type)}</td><td>${gradeBadge(r.grade)}</td><td><span class="badge ${r.read_depth==='全文'?'bb':'bg'}">${esc(r.read_depth)}</span></td></tr>`).join('')}
+      </table>${list.length?'':`<div class="empty"><div class="ico">📚</div>没有匹配的证据<button class="btn btn-primary" data-act="eclear">清除筛选</button></div>`}</div></div>
+      <div class="card"><div class="ch"><div class="ct">证据等级说明与待办</div></div>${render((await load('evidence')).split('## 等级分布')[1]?'## 等级分布'+(await load('evidence')).split('## 等级分布')[1]:'')}</div>`;
+  }
+};
+function chk(it,cap){return `<label class="chk ${S.done[it.id]?'done':''}"><input type="checkbox" data-done="${esc(it.id)}" ${S.done[it.id]?'checked':''}>${cap?'':`<span class="d">${esc(it.id)}</span>`}<span>${render(it.text).replace(/<\/?div[^>]*>|<\/?p>/g,'')}</span></label>`;}
+async function docView(r){
+  const md=await load(r.file);let body=md.replace(/^# .+\n/,'');
+  let chips='';
+  if(r.id==='cards'){chips=`<div class="chips">${sections(md).map((s,i)=>`<a class="btn" href="#/cards/${i}">${esc(s.title.split('（')[0])}</a>`).join('')}</div>`;}
+  return `<div class="card">${chips}${render(body)}</div>`;
+}
+async function route(){
+  const [id,sub]=(location.hash.replace(/^#\//,'')||'home').split('/');
+  const r=CONFIG.routes.find(x=>x.id===id)||CONFIG.routes[0];
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.id===r.id));
+  $('#title').textContent=r.name;$('#subtitle').textContent=r.file?'来源：'+CONFIG.files[r.file]+' · 实时读取':'';
+  $('#view').innerHTML='<div class="card"><div class="empty"><div class="ico">⏳</div>加载中…</div></div>';
+  try{$('#view').innerHTML=r.file?await docView(r):await VIEWS[r.id]();
+    if(sub!==undefined){const h=document.querySelectorAll('.md h2')[+sub];h&&h.scrollIntoView({behavior:'smooth'});}else window.scrollTo(0,0);}
+  catch(e){$('#view').innerHTML=`<div class="card"><div class="empty"><div class="ico">⚠️</div>${esc(e.message)}<br>请通过 GitHub Pages 地址访问，直接双击打开本文件无法读取仓库内容<button class="btn btn-primary" onclick="location.reload()">重试</button></div></div>`;}
+}
+async function showE(id){
+  const r=(await evidenceRows()).find(x=>x.id===id);if(!r)return toast('没找到 '+id);
+  openModal(`<div class="ch"><div class="ct">${r.id} · ${esc(r.source)}</div>${gradeBadge(r.grade)}</div>
+    <div class="cap">${esc(r.type)} · 阅读深度：${esc(r.read_depth)}</div><div style="font-size:14px">${esc(r.claim)}</div>
+    <div class="toolbar" style="margin-top:6px"><span class="grow"></span><button class="btn" data-act="close">关闭</button><a class="btn btn-primary" href="${esc(r.url)}" target="_blank" rel="noopener">打开原文</a></div>`);
+}
+// ===6 事件绑定===
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-e],[data-act],[data-ef]');if(!t)return;
+  if(t.dataset.e)return showE(t.dataset.e);
+  if(t.dataset.ef){S.ef=t.dataset.ef;save();return route();}
+  const a=t.dataset.act,list=()=>myths(DATA.myths||'');
+  if(a==='close')return closeModal();
+  if(a==='reveal'){S.mshow=S.mi;save();return route();}
+  if(a==='fell'||a==='knew'){S.myth[S.mi]=a;toast(a==='fell'?'记下了，这条值得多看两遍':'不错');}
+  if(a==='next'||a==='fell'||a==='knew'){S.mi=(S.mi+1)%list().length;S.mshow=-1;save();return route();}
+  if(a==='prev'){S.mi=(S.mi-1+list().length)%list().length;S.mshow=-1;save();return route();}
+  if(a==='ckreset'){S.ck={};S.art='';save();return route();}
+  if(a==='eclear'){S.ef='全部';S.eq='';save();return route();}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.done!==undefined){S.done[t.dataset.done]=t.checked;save();if(t.checked)toast('已完成 ✓');return route();}
+  if(t.dataset.ck!==undefined){S.ck[t.dataset.ck]=t.checked;save();return route();}
+  if(t.id==='birth'){S.birth=t.value;S.pick='';save();return route();}
+  if(t.id==='pick'){S.pick=t.value;save();return route();}
+  if(t.id==='art'){S.art=t.value;save();}
+});
+let eqTimer;document.addEventListener('input',e=>{if(e.target.id==='eq'){clearTimeout(eqTimer);eqTimer=setTimeout(()=>{S.eq=e.target.value;save();route().then(()=>{const i=$('#eq');i.focus();i.setSelectionRange(i.value.length,i.value.length);});},300);}});
+$('#modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')closeModal();});
+window.addEventListener('hashchange',route);
+// ===7 启动===
+(function init(){
+  let g='';$('#nav').innerHTML=CONFIG.routes.map(r=>{const h=(r.grp!==g?`<div class="grp">${g=r.grp}</div>`:'');return h+`<a href="#/${r.id}" data-id="${r.id}"><span>${r.ico}</span>${r.name}</a>`;}).join('');
+  $('#ver').textContent=CONFIG.version;route();
+})();
+</script>
+</body>
+</html>

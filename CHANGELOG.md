@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v0.2 · 2026-12-12
+
+- 仓库改为公开，开启 GitHub Pages：https://creamviz.github.io/growth-theory/
+- 新增 `index.html` 网站：工作台、我家孩子（按生日定位阶段）、30 天打卡、误区闪卡、爆文五问、证据库筛选，资料页实时读取 md
+- 新增 `marked.min.js`（本地 Markdown 渲染库，避免依赖国外 CDN）和 `.nojekyll`
+
 ## v0.1 · 2026-12-12
 
 首个版本。
