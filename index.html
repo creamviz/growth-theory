@@ -145,7 +145,7 @@ a{color:var(--accent)}
 <script>
 // ===1 CONFIG===
 const CONFIG={
-  version:'站点 v1.3',
+  version:'站点 v1.4',
   store:'gt.v1',
   files:{skeleton:'01-理论骨架.md',cards:'02-理论卡.md',stages:'03-阶段地图.md',evidence:'04-证据分级.md',myths:'05-误区与黑话.md',mapping:'06-系统映射.md',path:'07-30天学习路径.md',log:'CHANGELOG.md',readme:'README.md',csv:'evidence.csv',product:'docs/产品开发文档.md',system:'content/system.json'},
   // 阶段只定义年龄边界和 md 里的标题前缀，内容全部从 03-阶段地图.md 读取
@@ -157,6 +157,7 @@ const CONFIG={
     {id:'path',name:'30天路径',ico:'🗓️',grp:'使用'},
     {id:'myths',name:'误区闪卡',ico:'🃏',grp:'使用'},
     {id:'check',name:'爆文五问',ico:'🔎',grp:'使用'},
+    {id:'book',name:'育儿体系知识库（13 章）',ico:'📖',grp:'学习',href:'book/'},
     {id:'system',name:'育儿体系（总览）',ico:'🌳',grp:'学习'},
     {id:'skeleton',name:'理论骨架',ico:'🧭',grp:'学习',file:'skeleton'},
     {id:'cards',name:'理论卡',ico:'📇',grp:'学习',file:'cards'},
@@ -237,7 +238,7 @@ const VIEWS={
     const pr=progress(pathItems(pm));const m=ageMonths(S.birth),st=stageOf(m);
     const meta=sections(sk).find(s=>s.title.includes('元问题'));
     const qs=meta?[...meta.body.matchAll(/^\d+\.\s+\*\*(.+?)\*\*（(.+?)）/gm)].map(x=>({q:x[1],t:x[2]})):[];
-    return `
+    return `<a href="book/" style="display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,#5470c6,#7bc6e6);color:#fff;border-radius:18px;padding:18px 22px;margin-bottom:18px;text-decoration:none;box-shadow:0 4px 18px rgba(84,112,198,.35)"><div style="font-size:34px">📖</div><div style="flex:1"><div style="font-size:18px;font-weight:900">育儿体系知识库 · 从出生到成年</div><div style="font-size:13px;opacity:.92;margin-top:4px">13 章 · 七个核心方法 · 0–18 岁分阶段实操 · 高频场景手册 · 每个方法都有步骤、原话示范和证据</div></div><div style="font-weight:900;background:rgba(255,255,255,.22);border-radius:12px;padding:8px 14px">开始阅读 →</div></a>
     <div class="g4">
       <div class="kpi-card kc-blue"><div class="kl">证据来源</div><div class="kn">${ev.length}<small>条</small></div><div class="kd">DOI 全部核验</div><div class="ki">📚</div></div>
       <div class="kpi-card kc-lake"><div class="kl">A 级强证据</div><div class="kn">${ev.filter(e=>e.grade==='A').length}<small>条</small></div><div class="kd">可作为默认推荐</div><div class="ki">🎯</div></div>
