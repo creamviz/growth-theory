@@ -175,7 +175,7 @@ mark{background:var(--accent-light);color:var(--accent);border-radius:3px;paddin
 <script src="figs.js"></script>
 <script>
 // ===1 CONFIG===
-const CONFIG={toc:'toc.json',chapters:'chapters/',evidence:'../evidence.csv',fsMin:13,fsMax:21,store:'gt-book-v1',profile:'gt-profile',cpm:350,
+const CONFIG={ver:'0.8',toc:'toc.json',chapters:'chapters/',evidence:'../evidence.csv',fsMin:13,fsMax:21,store:'gt-book-v1',profile:'gt-profile',cpm:350,
   // 月龄（月）→ 章节
   bands:[[3,'c10','0–3 个月'],[6,'c11','3–6 个月'],[9,'c12','6–9 个月'],[12,'c13','9–12 个月'],[18,'c14','12–18 个月'],[24,'c15','18–24 个月'],[36,'c16','24–36 个月'],[72,'c17','3–6 岁'],[144,'c18','6–12 岁'],[216,'c19','12–18 岁']],
   // 高频困扰 → 场景章小节
@@ -214,7 +214,7 @@ function analyse(c){
   lines.forEach(l=>{const m=l.match(/^(#{2,3})\s+(.*)$/);if(m&&!fence){c.secs.push(cur);const h=c.heads.find(h=>(h.num?h.num+' '+h.text:h.text)===m[2]);cur={id:h?h.id:'',title:m[2],text:''}}else{if(l.startsWith('```'))fence=!fence;cur.text+=l.replace(/```\w*.*$/,'').replace(/[#>*|`]/g,'')+' '}});c.secs.push(cur);
   c.loaded=true;
 }
-async function loadChapter(c){if(c.loaded)return c;if(!c.p)c.p=fetch(CONFIG.chapters+c.file).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>{c.md=t;analyse(c);return c}).catch(e=>{c.p=null;throw e});return c.p}
+async function loadChapter(c){if(c.loaded)return c;if(!c.p)c.p=fetch(CONFIG.chapters+c.file+'?v='+CONFIG.ver).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>{c.md=t;analyse(c);return c}).catch(e=>{c.p=null;throw e});return c.p}
 // ===5 渲染===
 marked.use({gfm:true,renderer:{code(code,info){
   const [kind,...rest]=(info||'').trim().split(' ');const arg=rest.join(' ');
@@ -336,9 +336,9 @@ $('#mask').onclick=()=>{$('#side').classList.remove('on');$('#mask').classList.r
 $('#modal').onclick=e=>{if(e.target.id==='modal'||e.target.closest('.fig, svg'))$('#modal').classList.remove('on')};
 // ===7 启动===
 (async()=>{
-  try{TOC=await (await fetch(CONFIG.toc)).json()}catch(e){$('#view').innerHTML=`<div class="card">目录加载失败，请检查网络后刷新。</div>`;return}
+  try{TOC=await (await fetch(CONFIG.toc+'?v='+CONFIG.ver)).json()}catch(e){$('#view').innerHTML=`<div class="card">目录加载失败，请检查网络后刷新。</div>`;return}
   CH=TOC.parts.flatMap(p=>p.chapters).map(ch=>({...ch,loaded:false}));CH.forEach(c=>BYID[c.id]=c);
-  const evP=fetch(CONFIG.evidence).then(r=>r.text()).then(t=>{parseCsv(t.replace(/^﻿/,'')).slice(1).forEach(r=>{if(r[0])EV[r[0]]={source:r[1],url:r[2],type:r[3],claim:r[4],grade:r[5],depth:r[6]}})}).catch(()=>{});
+  const evP=fetch(CONFIG.evidence+'?v='+CONFIG.ver).then(r=>r.text()).then(t=>{parseCsv(t.replace(/^﻿/,'')).slice(1).forEach(r=>{if(r[0])EV[r[0]]={source:r[1],url:r[2],type:r[3],claim:r[4],grade:r[5],depth:r[6]}})}).catch(()=>{});
   const first=(location.hash.match(/#\/(c\d\d)/)||[])[1];
   await Promise.race([evP,new Promise(r=>setTimeout(r,2500))]);
   if(first&&BYID[first])await loadChapter(BYID[first]).catch(()=>{});
