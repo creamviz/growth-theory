@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>育儿成长理论库 · growth-theory</title>
-<!-- 版本：v1.1 2026-12-12 新增产品开发文档页 · v1.0 2026-12-12 首版：内容全部实时读取仓库内 md / csv -->
+<!-- 版本：v1.2 2026-12-12 侧栏加成长顾问入口 · v1.1 新增产品开发文档页 · v1.0 2026-12-12 首版：内容全部实时读取仓库内 md / csv -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Noto+Sans+SC:wght@400;600;700;900&display=swap" rel="stylesheet">
 <script src="marked.min.js"></script>
@@ -145,7 +145,7 @@ a{color:var(--accent)}
 <script>
 // ===1 CONFIG===
 const CONFIG={
-  version:'站点 v1.1',
+  version:'站点 v1.2',
   store:'gt.v1',
   files:{skeleton:'01-理论骨架.md',cards:'02-理论卡.md',stages:'03-阶段地图.md',evidence:'04-证据分级.md',myths:'05-误区与黑话.md',mapping:'06-系统映射.md',path:'07-30天学习路径.md',log:'CHANGELOG.md',readme:'README.md',csv:'evidence.csv',product:'docs/产品开发文档.md'},
   // 阶段只定义年龄边界和 md 里的标题前缀，内容全部从 03-阶段地图.md 读取
@@ -164,7 +164,8 @@ const CONFIG={
     {id:'mythdoc',name:'误区与黑话',ico:'⚠️',grp:'学习',file:'myths'},
     {id:'mapping',name:'系统映射',ico:'🧩',grp:'学习',file:'mapping'},
     {id:'log',name:'更新记录',ico:'📝',grp:'学习',file:'log'},
-    {id:'product',name:'产品开发文档',ico:'📐',grp:'产品',file:'product'}
+    {id:'product',name:'产品开发文档',ico:'📐',grp:'产品',file:'product'},
+    {id:'app',name:'打开成长顾问',ico:'🌱',grp:'产品',href:'app/'}
   ]
 };
 // ===2 utils===
@@ -362,7 +363,7 @@ $('#modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')closeModal
 window.addEventListener('hashchange',route);
 // ===7 启动===
 (function init(){
-  let g='';$('#nav').innerHTML=CONFIG.routes.map(r=>{const h=(r.grp!==g?`<div class="grp">${g=r.grp}</div>`:'');return h+`<a href="#/${r.id}" data-id="${r.id}"><span>${r.ico}</span>${r.name}</a>`;}).join('');
+  let g='';$('#nav').innerHTML=CONFIG.routes.map(r=>{const h=(r.grp!==g?`<div class="grp">${g=r.grp}</div>`:'');return h+`<a href="${r.href||'#/'+r.id}" data-id="${r.id}"><span>${r.ico}</span>${r.name}</a>`;}).join('');
   $('#ver').textContent=CONFIG.version;route();
 })();
 </script>
