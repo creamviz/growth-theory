@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#26305e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>成长顾问</title>
+<!-- 成长顾问 v1.5：纯前端 + 本机存储 + GitHub 私有仓库同步（设计见 ../docs/产品开发文档.md） -->
+<link rel="stylesheet" href="app.css">
+<style>
+/* 组件：同步状态点 */
+.sync-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px;background:var(--line);vertical-align:middle}
+.sync-dot.ok{background:var(--accent)}.sync-dot.syncing{background:var(--lake)}.sync-dot.error{background:var(--red)}
+img[data-media]{min-height:60px;background:var(--bg-body)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="modal-bg" id="modal"><div class="modal" id="modalBody"></div></div>
+<script src="vendor/echarts.min.js"></script>
+<script src="local-api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
