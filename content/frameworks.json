@@ -1,0 +1,117 @@
+{
+ "version": "2026.12-v1.5",
+ "note": "方法论统一表：growth-advisor 6 条 + 理论库补充 5 条；evidence 为 evidence.csv 中的 E 编号",
+ "frameworks": [
+  {
+   "id": "responsive",
+   "name": "回应性照护 / 你来我往（serve and return）",
+   "core": "孩子发出信号，大人及时、恰当地回应；回应的质量比教了多少更重要。",
+   "evidence": [
+    "E35",
+    "E04",
+    "E01",
+    "E19"
+   ],
+   "source": "growth-advisor"
+  },
+  {
+   "id": "authoritative",
+   "name": "权威型教养（高温暖 + 高规则）",
+   "core": "既接纳孩子的感受，又坚持清楚、一致的规则；不打骂，也不放任。",
+   "evidence": [
+    "E08",
+    "E10",
+    "E09",
+    "E11"
+   ],
+   "source": "growth-advisor"
+  },
+  {
+   "id": "emotion-coaching",
+   "name": "情绪辅导（Gottman）",
+   "core": "觉察情绪 → 视为连接机会 → 倾听并命名情绪 → 在接纳情绪的前提下设定行为界限、一起想办法。",
+   "evidence": [],
+   "source": "growth-advisor"
+  },
+  {
+   "id": "scaffolding",
+   "name": "支架式教学 / 最近发展区（Vygotsky）",
+   "core": "在孩子\"跳一跳够得着\"的地方给最少的帮助，逐步撤掉帮助。",
+   "evidence": [
+    "E22"
+   ],
+   "source": "growth-advisor"
+  },
+  {
+   "id": "sdt",
+   "name": "自我决定理论（自主、胜任、关系）",
+   "core": "给有限选择满足自主，给可完成的挑战建立胜任感，以稳定的关系做底。主导权随年龄逐步移交给孩子。",
+   "evidence": [
+    "E05",
+    "E07",
+    "E06",
+    "E37"
+   ],
+   "source": "growth-advisor"
+  },
+  {
+   "id": "logical-consequence",
+   "name": "自然结果与逻辑后果（正面管教）",
+   "core": "后果要与行为相关、事先说明、尊重孩子、合理适度；目的是学习而不是惩罚。",
+   "evidence": [
+    "E10",
+    "E11"
+   ],
+   "source": "growth-advisor"
+  },
+  {
+   "id": "executive-function",
+   "name": "执行功能与自我控制",
+   "core": "工作记忆、抑制控制、认知灵活性是专注和自控的底层能力，靠有规则的游戏、运动和持续练习发展，不靠\"忍住\"测试。",
+   "evidence": [
+    "E12",
+    "E40",
+    "E13"
+   ],
+   "source": "growth-theory"
+  },
+  {
+   "id": "toxic-stress",
+   "name": "早期逆境与毒性压力",
+   "core": "有大人陪伴的短暂压力是成长需要的；长期、严重、无成人缓冲的压力会伤害发育。至少一个稳定支持的成年人是最重要的保护因素。",
+   "evidence": [
+    "E17",
+    "E18"
+   ],
+   "source": "growth-theory"
+  },
+  {
+   "id": "ecological",
+   "name": "生态系统理论",
+   "core": "儿童发展发生在家庭、学校、同伴、社区、时代层层嵌套的环境里，父母是最可干预的一层。",
+   "evidence": [
+    "E25",
+    "E44"
+   ],
+   "source": "growth-theory"
+  },
+  {
+   "id": "stage-theories",
+   "name": "发展阶段论（皮亚杰 / 埃里克森）",
+   "core": "认知与心理社会发展大致按阶段推进，作为阶段划分参考，不当精确规律。",
+   "evidence": [],
+   "source": "growth-theory"
+  },
+  {
+   "id": "differential-susceptibility",
+   "name": "遗传、同伴与差异易感性",
+   "core": "特质有可观遗传成分，同伴影响常被低估；高敏感孩子对好坏环境都更敏感，要因人调参。",
+   "evidence": [
+    "E27",
+    "E26",
+    "E28"
+   ],
+   "source": "growth-theory"
+  }
+ ]
+}
