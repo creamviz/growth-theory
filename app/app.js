@@ -130,7 +130,7 @@ async function renderPickMember() {
 }
 function syncForm(c) {
   return `<div class="form-grid">
-    <div class="field"><label>GitHub 用户名<span class="req">*</span></label><input class="input" name="owner" value="${esc(c.owner || 'Creamviz')}" required></div>
+    <div class="field"><label>GitHub 用户名<span class="req">*</span></label><input class="input" name="owner" value="${esc(c.owner || '')}" placeholder="你的 GitHub 用户名" required></div>
     <div class="field"><label>数据仓库名<span class="req">*</span></label><input class="input" name="repo" value="${esc(c.repo || 'growth-data')}" required></div>
     <div class="field" style="grid-column:1/-1"><label>访问令牌<span class="req">*</span></label><input class="input" type="password" name="token" placeholder="${c.token ? '已填写（尾号 ' + esc(c.token.slice(-4)) + '），不改请留空' : 'github_pat_…'}" autocomplete="off" ${c.token ? '' : 'required'}>
       <div class="hint">只存在这台设备的浏览器里。令牌只需要 growth-data 这一个仓库的「内容读写」权限。</div></div></div>`;
@@ -193,6 +193,8 @@ function shell() {
   $('#userChip').onclick = () => { location.hash = '#/settings'; };
 }
 
+// 月龄 → 知识库章节（与 book/index.html CONFIG.bands 一致）
+const chapOf = m => m == null || m < 0 ? 'c10' : ([[3,'c10'],[6,'c11'],[9,'c12'],[12,'c13'],[18,'c14'],[24,'c15'],[36,'c16'],[72,'c17'],[144,'c18']].find(b => m < b[0]) || [0,'c19'])[1];
 const PAGES = {};
 async function route() {
   if (!$('#pageTitle')) return; // 骨架还没渲染（建档后跳转瞬间）
@@ -240,7 +242,7 @@ PAGES.home = async v => {
     </div>
   </div></div>
   ${d.concerns ? `<div class="alert red">${I('alert')}<div>发育追踪里有 <b>${d.concerns}</b> 条预警征象标记为“有这个情况”。这提示需要专业评估，不等于有问题——建议尽快带孩子到儿童保健科，向医生说明具体情况。<a href="#/growth">查看详情</a></div></div>` : ''}
-  ${s.beyond ? `<div class="alert blue">${I('info')}<div>${esc(s.focus)} 现在可以继续使用成长记录和问顾问。</div></div>` : ''}
+  ${s.beyond ? `<div class="card"><div class="ch"><div class="ct">本阶段要点 · ${esc(s.name)}</div></div><div style="font-size:14px;margin:6px 0 10px">${esc(s.focus)}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-primary" href="../book/#/${s.chapter}" target="_blank">📖 读本阶段完整章节</a><a class="btn" href="../book/#/c20" target="_blank">遇到具体问题：场景手册</a></div><div class="cap" style="margin-top:8px">成长记录、问顾问照常使用。</div></div>` : ''}
   <div class="g4">
     ${kpi('blue', '成长记录', d.counts.records, '条', '每一条都是给未来的礼物', 'camera')}
     ${kpi('yellow', '第一次', d.counts.firsts, '个', '里程碑时刻', 'star')}
@@ -594,7 +596,7 @@ PAGES.system = async v => {
         <div class="cap"><b>必读：</b></div>${st.learn.read.map(bk).map(b => `<a class="btn btn-sm ${my[b.id]?.status === 'done' ? 'active' : ''}" style="margin:0 6px 6px 0" href="#/system?tab=books&book=${b.id}">${b.type === 'official' ? '📄' : '📖'} ${esc(b.title.split('：')[0])}${my[b.id] ? ' · ' + READ_ST[my[b.id].status] : ''}</a>`).join('')}
         <div class="cap" style="margin-top:6px"><b>选读：</b></div>${st.learn.optional.map(bk).map(b => `<a class="btn btn-sm" style="margin:0 6px 6px 0" href="#/system?tab=books&book=${b.id}">📖 ${esc(b.title.split('：')[0])}</a>`).join('')}
         <div class="cap" style="margin-top:8px"><b>本阶段练习：</b>${esc(st.learn.practice)}</div><div class="cap"><b>怎么算学会了：</b>${esc(st.learn.check)}</div></div></div>
-    <a class="btn btn-primary" style="margin-top:12px" href="../book/#/${['c10','c14','c17','c18','c19'][sys.stages.indexOf(st)] || 'c00'}" target="_blank">📖 读本阶段完整章节：做什么、怎么做、怎么说</a>
+    <a class="btn btn-primary" style="margin-top:12px" href="../book/#/${st.id === d.current ? chapOf(child().months) : ['c10','c14','c17','c18','c19'][sys.stages.indexOf(st)] || 'c00'}" target="_blank">📖 读本阶段完整章节：做什么、怎么做、怎么说</a>
     ${st.sub.length ? `<div class="cap" style="margin-top:10px">细分月龄段的发展特点和亲子游戏，见 <a href="#/library">知识库 → 阶段指南</a>。</div>` : ''}`;
   } else if (sysTab === 'theory') {
     const tid = qs.get('t');

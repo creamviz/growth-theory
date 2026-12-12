@@ -132,6 +132,23 @@ mark{background:var(--accent-light);color:var(--accent);border-radius:3px;paddin
 .modal{position:fixed;inset:0;background:rgba(17,24,39,.55);z-index:100;display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
 .modal.on{display:flex}.modal>div{background:#fff;border-radius:16px;padding:20px;max-width:1100px;width:100%;max-height:92vh;overflow:auto}.modal svg{width:100%;height:auto}
 .mask{display:none}
+
+/* ===组件：月龄入口/困扰/3分钟版/证据卡=== */
+.kid{margin-top:18px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.kid-now{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.kid-age{font-size:26px;font-weight:900;color:var(--accent)}
+.kid-ask b{font-size:15px;color:var(--t1)}.kid-form{display:flex;gap:8px;margin:10px 0 6px;flex-wrap:wrap}
+.kid-form input{padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;background:var(--bg);color:var(--t1);min-height:38px}
+.bands{display:flex;flex-wrap:wrap;gap:6px}.bands .btn{font-size:12.5px;padding:6px 12px;min-height:32px}
+.troubles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.chip{display:inline-block;padding:7px 14px;border-radius:20px;background:var(--accent-light);color:var(--accent);font-size:13px;font-weight:700;border:1px solid var(--accent-line)}.chip:hover{text-decoration:none;background:var(--accent);color:#fff}
+.call.quick{background:var(--accent-light);border:2px solid var(--accent);border-radius:16px}.call.quick::before{content:'⏱ 3 分钟版：没时间就只看这一框';color:var(--accent)}
+.hero .meta{font-size:12.5px;color:var(--tm);margin-top:10px;font-weight:600}
+.usecard{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:26px;background:var(--bg)}
+.evcard h3{font-size:16px;margin:8px 0 12px;color:var(--t1);line-height:1.6}.evcard .kick{font-size:12px;color:var(--accent);font-weight:700}
+.evcard table{width:100%;font-size:12.5px;margin-bottom:10px;border-collapse:collapse}.evcard th{text-align:left;color:var(--tm);width:90px;padding:5px 0;vertical-align:top}.evcard td{padding:5px 0;color:var(--t2)}
+#modalBody .evcard{background:var(--bg);border-radius:16px;padding:20px;max-width:560px;margin:auto}
+.show-m{display:none}.modal>div:has(.evcard){max-width:600px}
+@media(max-width:900px){.show-m{display:inline-flex}#appBtn{padding:6px 10px;font-size:12px}.kid-age{font-size:22px}}
 @media(max-width:900px){.side{transform:translateX(-100%);box-shadow:0 8px 30px rgba(0,0,0,.2)}.side.on{transform:none}.main{margin-left:0}
 .mask.on{display:block;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:35}.wrap{padding:18px 16px 70px}.ov-grid{grid-template-columns:1fr!important}.hero h1{font-size:21px}.say>div{padding-left:14px;padding-top:32px}.stat{padding-right:12px;margin-right:12px}.top{padding:9px 12px}.top .hide-m{display:none}}
 @media print{.side,.top,.pn,.donebar,.cv-mark{display:none}.main{margin:0}}
@@ -148,8 +165,8 @@ mark{background:var(--accent-light);color:var(--accent);border-radius:3px;paddin
 <div class="mask" id="mask"></div>
 <main class="main">
   <div class="top"><button class="btn" id="menu" title="目录">☰</button><div class="crumb" id="crumb"></div>
-    <button class="btn" id="fsm" title="字号减小">A−</button><button class="btn" id="fsp" title="字号增大">A+</button><button class="btn" id="theme" title="切换主题">☾ 主题</button>
-    <a class="btn btn-primary hide-m" href="../app/">打开成长顾问</a><div class="prog" id="prog"></div></div>
+    <button class="btn hide-m" id="fsm" title="字号减小">A−</button><button class="btn hide-m" id="fsp" title="字号增大">A+</button><button class="btn" id="theme" title="切换主题">☾ 主题</button>
+    <button class="btn show-m" id="msearch" title="搜索">⌕</button><a class="btn btn-primary" href="../app/" id="appBtn">成长顾问</a><div class="prog" id="prog"></div></div>
   <div class="wrap" id="view"><div class="cap" style="padding:40px;text-align:center">正在加载知识库…</div></div>
 </main>
 <div class="modal" id="modal"><div id="modalBody"></div></div>
@@ -158,143 +175,177 @@ mark{background:var(--accent-light);color:var(--accent);border-radius:3px;paddin
 <script src="figs.js"></script>
 <script>
 // ===1 CONFIG===
-const CONFIG={toc:'toc.json',chapters:'chapters/',evidence:'../evidence.csv',fsMin:13,fsMax:21,store:'gt-book-v1'};
+const CONFIG={toc:'toc.json',chapters:'chapters/',evidence:'../evidence.csv',fsMin:13,fsMax:21,store:'gt-book-v1',profile:'gt-profile',cpm:350,
+  // 月龄（月）→ 章节
+  bands:[[3,'c10','0–3 个月'],[6,'c11','3–6 个月'],[9,'c12','6–9 个月'],[12,'c13','9–12 个月'],[18,'c14','12–18 个月'],[24,'c15','18–24 个月'],[36,'c16','24–36 个月'],[72,'c17','3–6 岁'],[144,'c18','6–12 岁'],[216,'c19','12–18 岁']],
+  // 高频困扰 → 场景章小节
+  troubles:[['夜醒、哄睡难','c20','s-20-1-1'],['夜奶、奶睡','c20','s-20-1-7'],['老人追着喂','c20','s-20-1-8'],['发脾气、躺地上哭','c20','s-20-1-3'],['打人咬人','c20','s-20-1-4'],['入园哭、分离焦虑','c20','s-20-1-2'],['不肯刷牙','c20','s-20-1-9'],['说话晚','c20','s-20-1-6'],['早上磨蹭','c20','s-20-2-1'],['平板动画停不下来','c20','s-20-2-5'],['写作业拖拉','c20','s-20-3-1'],['成绩下滑','c20','s-20-3-5'],['游戏停不下来','c20','s-20-3-2'],['刚上初一','c20','s-20-4-6'],['回家关门、不说话','c20','s-20-4-5'],['手机已经失控','c20','s-20-4-7']],
+  // 口语 → 书面词
+  syn:{'躺地上':['发脾气'],'打滚':['发脾气'],'哭闹':['发脾气','哭'],'闹脾气':['发脾气'],'平板':['屏幕'],'ipad':['屏幕'],'动画片':['屏幕'],'电视':['屏幕'],'手机':['屏幕','手机'],'游戏':['游戏','屏幕'],'奶睡':['夜奶','奶睡'],'抱睡':['奶睡','哄睡'],'断夜奶':['夜奶'],'哄睡':['入睡','睡前程序'],'睡不着':['入睡','夜醒'],'追着喂':['追喂'],'追喂':['追喂'],'不吃饭':['挑食','追喂'],'不好好吃饭':['挑食'],'关门':['不说话','关门'],'不理我':['不说话'],'冷战':['不说话'],'叛逆':['青春期','顶嘴'],'成绩下滑':['成绩'],'考差':['成绩','考试'],'退步':['成绩'],'初一':['初一','初中'],'上初中':['初一'],'早教':['早教'],'早教班':['早教'],'说话晚':['说话晚','语言'],'不说话的宝宝':['说话晚'],'婆婆':['老人','祖辈','婆婆'],'奶奶':['老人','祖辈'],'老人':['祖辈','老人'],'打孩子':['体罚','打'],'吼孩子':['吼','修复'],'刷牙':['刷牙'],'不睡觉':['入睡','睡前'],'自闭症':['自闭症','筛查'],'发烧':['发烧','就医']}};
 // ===2 utils===
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmtNum=n=>n>=10000?(n/10000).toFixed(1)+'万':n.toLocaleString();
 const debounce=(f,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms)}};
-const store={get(){try{return JSON.parse(localStorage.getItem(CONFIG.store))||{}}catch(e){return{}}},set(k,v){try{const s=store.get();s[k]=v;localStorage.setItem(CONFIG.store,JSON.stringify(s))}catch(e){}}};
+const jget=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+const jset=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
+const store={get(){return jget(CONFIG.store)},set(k,v){const s=store.get();s[k]=v;jset(CONFIG.store,s)}};
+const profile={get(){return jget(CONFIG.profile)},set(k,v){const s=profile.get();s[k]=v;jset(CONFIG.profile,s)}};
+const monthsOf=b=>{if(!b)return null;const d=new Date(b),n=new Date();if(isNaN(d))return null;let m=(n.getFullYear()-d.getFullYear())*12+n.getMonth()-d.getMonth();if(n.getDate()<d.getDate())m--;return m};
+const bandOf=m=>m==null||m<0?null:(CONFIG.bands.find(b=>m<b[0])||CONFIG.bands[CONFIG.bands.length-1]);
+const ageText=m=>m<24?`${m} 个月`:`${Math.floor(m/12)} 岁${m%12?` ${m%12} 个月`:''}`;
 // ===3 state===
-let TOC,CH=[],BYID={},EV={},OPEN=new Set();
+let TOC,CH=[],BYID={},EV={},OPEN=new Set(),ALL=false;
 const st=store.get();let read=new Set(st.read||[]);let fs=st.fs||15.5;
 document.documentElement.style.setProperty('--fs',fs+'px');
+if(st.theme)document.documentElement.dataset.theme=st.theme;
 // ===4 解析===
 function parseCsv(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!='\r')f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
 function analyse(c){
-  const lines=c.md.split('\n');let fence=false;c.heads=[];c.title='';c.lead='';
-  lines.forEach((l,i)=>{if(l.startsWith('```')){fence=!fence;return}if(fence)return;
-    let m=l.match(/^(#{1,3})\s+(.*)$/);if(!m)return;
-    if(m[1].length===1){c.title=m[2];return}
+  const lines=c.md.split('\n');let fence=false;c.heads=[];c.lead='';
+  lines.forEach(l=>{if(l.startsWith('```')){fence=!fence;return}if(fence)return;
+    const m=l.match(/^(#{2,3})\s+(.*)$/);if(!m)return;
     const nm=m[2].match(/^(\d+(?:\.\d+)+)\s+(.*)$/);const num=nm?nm[1]:'';const text=nm?nm[2]:m[2];
     c.heads.push({lvl:m[1].length,num,text,id:'s-'+(num?num.replace(/\./g,'-'):c.heads.length)});});
   const lm=c.md.match(/^>\s*(.*)$/m);c.lead=lm?lm[1]:'';
-  const plain=c.md.replace(/```(fig)[^\n]*\n```/g,'').replace(/[#>*|`\-\[\]✗✓:：]/g,'').replace(/\s+/g,'');
-  c.stats={chars:plain.length,secs:c.heads.length,figs:(c.md.match(/```fig/g)||[]).length,says:(c.md.match(/```say/g)||[]).length,tips:(c.md.match(/```(tip|key|warn)/g)||[]).length};
-  // 搜索分段
+  const cjk=(c.md.match(/[一-鿿]/g)||[]).length;
+  c.stats={chars:cjk,min:Math.max(1,Math.round(cjk/CONFIG.cpm)),secs:c.heads.length,says:(c.md.match(/```say/g)||[]).length,quick:/```quick/.test(c.md)};
   c.secs=[];let cur={id:'',title:c.title,text:''};fence=false;
   lines.forEach(l=>{const m=l.match(/^(#{2,3})\s+(.*)$/);if(m&&!fence){c.secs.push(cur);const h=c.heads.find(h=>(h.num?h.num+' '+h.text:h.text)===m[2]);cur={id:h?h.id:'',title:m[2],text:''}}else{if(l.startsWith('```'))fence=!fence;cur.text+=l.replace(/```\w*.*$/,'').replace(/[#>*|`]/g,'')+' '}});c.secs.push(cur);
+  c.loaded=true;
 }
+async function loadChapter(c){if(c.loaded)return c;if(!c.p)c.p=fetch(CONFIG.chapters+c.file).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>{c.md=t;analyse(c);return c}).catch(e=>{c.p=null;throw e});return c.p}
 // ===5 渲染===
 marked.use({gfm:true,renderer:{code(code,info){
   const [kind,...rest]=(info||'').trim().split(' ');const arg=rest.join(' ');
   if(kind==='fig'){const [name,cap]=arg.split('|');const wide=/^(stage|flow|emo|road|layers|quad|hand|teen|ladder)/.test(name);return `<figure class="fig ${wide?'wide':''}" data-fig="${esc(name)}"><div class="frame">${(window.FIGS||{})[name]||''}<span class="zoom">点击放大</span></div><figcaption>${esc(cap||'')}</figcaption></figure>`}
+  if(kind==='quick')return `<div class="call quick">${marked.parse(code)}</div>`;
   if(kind==='tip'||kind==='warn'||kind==='key')return `<div class="call ${kind}">${marked.parse(code)}</div>`;
   if(kind==='say')return `<div class="say">${code.split('\n').filter(x=>x.trim()).map(l=>{const bad=l.trim().startsWith('✗');const txt=l.trim().replace(/^[✗✓]\s*/,'').replace(/^(别这样说|可以这样说)：/,'');return `<div class="${bad?'bad':'good'}"><span>${bad?'别这样说':'可以这样说'}</span><p>${marked.parseInline(txt)}</p></div>`}).join('')}</div>`;
   return false}}});
+const GRADE={A:'强',B:'中',C:'弱',X:'已被修正'};
 function prep(md){
-  // 去掉 H1 和导语
   md=md.replace(/^#\s+.*\n/,'').replace(/^\s*>\s*.*\n/,'');
   return md.split('\n').map(l=>{if(l.startsWith('```')||/^#/.test(l))return l;
-    l=l.replace(/\[(E\d{2})\]/g,(m,id)=>{const e=EV[id];return e?`<a class="ev" href="${esc(e.url)}" target="_blank" rel="noopener" title="${esc(e.source+'｜'+e.type+'｜证据 '+e.grade+'\n'+e.claim)}">${id}</a>`:m});
+    l=l.replace(/\[(E\d{2})\]/g,(m,id)=>{const e=EV[id];return e?`<a class="ev g${e.grade}" href="#" data-ev="${id}" title="${esc(e.claim)}">${id}·${GRADE[e.grade]||''}</a>`:m});
     l=l.replace(/第 (\d{1,2}) 章/g,(m,n)=>{const id='c'+String(n).padStart(2,'0');return BYID[id]?`[${m}](#/${id})`:m});return l}).join('\n');
 }
 function treeHtml(){
   return TOC.parts.map(p=>`<div class="part" data-part="${p.id}"><div class="ph" data-pt="${p.id}">${esc(p.name)}<span class="cnt">${p.chapters.length}</span></div><div class="pdesc">${esc(p.desc)}</div><div class="plist">
    ${p.chapters.map(ch=>{const c=BYID[ch.id];return `<div class="chi ${OPEN.has(ch.id)?'open':''}" id="t-${ch.id}"><a class="ci" href="#/${ch.id}"><span class="no">${esc(ch.no)}</span><span class="t">${esc(ch.title)}</span>${read.has(ch.id)?'<span class="rd">✓</span>':''}<span class="chev" data-tog="${ch.id}">›</span></a>
-   <div class="sub">${c.heads.map(h=>`<a class="h${h.lvl}" href="#/${ch.id}/${h.id}" data-h="${h.id}">${h.num?esc(h.num)+' ':''}${esc(h.text)}</a>`).join('')}</div></div>`}).join('')}</div></div>`).join('');
+   <div class="sub">${c.loaded?c.heads.map(h=>`<a class="h${h.lvl}" href="#/${ch.id}/${h.id}" data-h="${h.id}">${h.num?esc(h.num)+' ':''}${esc(h.text)}</a>`).join(''):'<span class="cap" style="padding:4px 8px">加载中…</span>'}</div></div>`}).join('')}</div></div>`).join('');
 }
-function renderTree(){$('#tree').innerHTML=treeHtml();$('#readCnt').textContent=`已读 ${read.size} / ${CH.length}`;
+function renderTree(){const curId=(location.hash.match(/#\/(c\d\d)/)||[])[1];$('#tree').innerHTML=treeHtml();$('#readCnt').textContent=`已读 ${read.size} / ${CH.length}`;
   $$('[data-tog]').forEach(t=>t.onclick=e=>{e.preventDefault();e.stopPropagation();const id=t.dataset.tog;OPEN.has(id)?OPEN.delete(id):OPEN.add(id);$('#t-'+id).classList.toggle('open')});
-  $$('[data-pt]').forEach(p=>p.onclick=()=>p.parentNode.classList.toggle('fold'));}
-function setCrumb(c,h){const p=c&&TOC.parts.find(p=>p.chapters.some(x=>x.id===c.id));
-  $('#crumb').innerHTML=`<a href="#/">知识库</a>${p?`<span class="sep">/</span><span class="pt">${esc(p.name)}</span><span class="sep">/</span><b>${esc(c.title)}</b>`:'<span class="sep">/</span><b>总览</b>'}`;}
+  $$('[data-pt]').forEach(p=>p.onclick=()=>p.parentNode.classList.toggle('fold'));
+  if(curId){const t=$('#t-'+curId);if(t){t.classList.add('cur');t.scrollIntoView({block:'nearest'})}}}
+function setCrumb(c,label){const p=c&&TOC.parts.find(p=>p.chapters.some(x=>x.id===c.id));
+  $('#crumb').innerHTML=`<a href="#/">知识库</a>${p?`<span class="sep">/</span><span class="pt">${esc(p.name)}</span><span class="sep">/</span><b>${esc(c.title)}</b>`:`<span class="sep">/</span><b>${esc(label||'总览')}</b>`}`;}
+function kidBox(){
+  const pf=profile.get(),m=monthsOf(pf.birth),b=bandOf(m);
+  const bandBtns=CONFIG.bands.map(([,id,l])=>`<a class="btn ${b&&b[1]===id?'active':''}" href="#/${id}">${esc(l)}</a>`).join('');
+  return `<div class="kid">${b?`<div class="kid-now"><div><div class="cap">你家孩子现在</div><div class="kid-age">${esc(ageText(m))}</div></div><div style="flex:1"><a class="btn btn-primary" href="#/${b[1]}">打开「${esc(b[2])}」这一章 →</a><div class="cap" style="margin-top:6px">每章开头有「3 分钟版」：本阶段最重要的 3 件事 + 1 句原话 + 什么时候找医生</div></div><button class="btn" id="kidReset">改生日</button></div>`
+   :`<div class="kid-ask"><b>输入孩子生日，直接看他这个年龄该做什么</b><div class="kid-form"><input type="date" id="kidBirth" max="${new Date().toISOString().slice(0,10)}"><button class="btn btn-primary" id="kidGo">看这一章</button></div><div class="cap">只存在你自己的浏览器里，不上传。</div></div>`}
+   <div class="cap" style="margin:12px 0 6px">或者直接选年龄段：</div><div class="bands">${bandBtns}</div></div>`;
+}
+function troubleBox(){return `<div class="troubles">${CONFIG.troubles.map(([l,c,s])=>`<a class="chip" href="#/${c}/${s}">${esc(l)}</a>`).join('')}</div>`}
+function bindKid(){const g=$('#kidGo');if(g)g.onclick=()=>{const v=$('#kidBirth').value;if(!v)return;profile.set('birth',v);const b=bandOf(monthsOf(v));if(b)location.hash='#/'+b[1];else overview()};
+  const r=$('#kidReset');if(r)r.onclick=()=>{profile.set('birth','');overview()}}
 function overview(){
-  setCrumb(null);const tot=CH.reduce((a,c)=>{for(const k in c.stats)a[k]=(a[k]||0)+c.stats[k];return a},{});
+  setCrumb(null);const L=CH.filter(c=>c.loaded);const tot=L.reduce((a,c)=>{a.chars+=c.stats.chars;a.says+=c.stats.says;a.secs+=c.stats.secs;return a},{chars:0,says:0,secs:0});
   const last=st.last&&BYID[st.last];const pct=Math.round(read.size/CH.length*100);
   $('#view').innerHTML=`<div class="ov-hero"><div class="kick" style="font-size:12px;font-weight:800;color:var(--accent)">${esc(TOC.sub)}</div>
-   <h1>${esc(TOC.title)}</h1><div class="ov-sub">给没有体系的年轻父母：先懂孩子怎么长大，再学七个核心方法，然后按孩子的月龄照着做。每个方法都写了研究发现（样本、效应量、局限）、操作步骤、原话示范、常见错法和证据等级。</div>
-   <div style="display:flex;gap:10px;flex-wrap:wrap">${last?`<a class="btn btn-primary" href="#/${last.id}">继续阅读：${esc(last.no)} ${esc(last.title)}</a><a class="btn" href="#/c00">从前言开始</a>`:`<a class="btn btn-primary" href="#/c00">从前言开始读</a><a class="btn" href="#/c03">直接看七个核心方法</a>`}</div>
-   <div class="stats"><div class="stat"><b>${fmtNum(tot.chars)}</b><small>正文字</small></div><div class="stat"><b>${CH.length}</b><small>章</small></div><div class="stat"><b>${tot.secs}</b><small>小节</small></div><div class="stat"><b>${tot.figs}</b><small>配图</small></div><div class="stat"><b>${tot.says}</b><small>话术对照</small></div><div class="stat"><b>${Object.keys(EV).length}</b><small>条证据</small></div></div>
-   <div class="bar"><i style="width:${pct}%"></i></div><div class="cap" style="margin-top:4px">阅读进度 ${read.size} / ${CH.length} 章（${pct}%）</div></div>
-  <div class="sec-head"><span class="sec-badge">1</span><span class="sec-title">按孩子年龄直达</span><span class="sec-meta">每章：做什么 · 怎么做 · 怎么说 · 学什么 · 何时求助</span></div>
-  <div class="ages">${[['c10','0–1 岁','按月龄 4 章'],['c14','1–3 岁','按月龄 3 章'],['c17','3–6 岁','在游戏里学规则'],['c18','6–12 岁','能力与习惯'],['c19','12–18 岁','放手与身份']].map(([id,a,b])=>`<a href="#/${id}">${esc(a)}<small>${esc(b)}</small></a>`).join('')}</div>
-  <div class="sec-head"><span class="sec-badge">2</span><span class="sec-title">三条阅读路线</span></div>
+   <h1>${esc(TOC.title)}</h1><div class="ov-sub">给没有体系的年轻父母：先懂孩子怎么长大，再学七个核心方法，然后按孩子的月龄照着做。免费、开源、不卖课，每条做法都标了研究出处。</div>
+   ${kidBox()}</div>
+  <div class="sec-head"><span class="sec-badge">1</span><span class="sec-title">遇到问题？直接点</span><span class="sec-meta">每个都有「今晚就做」</span></div>
+  ${troubleBox()}
+  <div class="sec-head"><span class="sec-badge">2</span><span class="sec-title">第一次来，从这里开始</span></div>
   <div class="ov-grid" style="grid-template-columns:repeat(3,1fr)">
-   <div class="card"><div class="ct">孩子快出生 / 刚出生</div><div class="cap">第 1–3 章 → 从第 10 章开始按月龄读 → 遇到问题查第 20 章。</div><div style="margin-top:8px"><a href="#/c01">开始 →</a></div></div>
-   <div class="card"><div class="ct">孩子已经 1 岁以上</div><div class="cap">第 2 章 → 第 3–9 章七个方法 → 孩子当前阶段 → 下一阶段（提前准备）。</div><div style="margin-top:8px"><a href="#/c03">开始 →</a></div></div>
-   <div class="card"><div class="ct">已经遇到具体问题</div><div class="cap">直接到第 20 章查场景，每个场景都指回背后的方法。</div><div style="margin-top:8px"><a href="#/c20">开始 →</a></div></div></div>
-  <div class="sec-head"><span class="sec-badge">3</span><span class="sec-title">全书目录</span></div>
-  <div class="ov-grid">${TOC.parts.map(p=>`<div class="card"><div class="ct">${esc(p.name)}</div><div class="cap" style="margin-bottom:6px">${esc(p.desc)}</div><div class="clist">${p.chapters.map(ch=>{const c=BYID[ch.id];return `<a href="#/${ch.id}"><span class="no">${esc(ch.no)}</span>${esc(ch.title)}<span class="m">${read.has(ch.id)?'<span class="badge bb">已读</span>':fmtNum(c.stats.chars)+' 字 · '+c.stats.secs+' 节'}</span></a>`}).join('')}</div></div>`).join('')}</div>
+   <div class="card"><div class="ct">10 分钟：读懂这套体系</div><div class="cap">前言 → 第 2 章总框架。知道"先温暖、再规则、逐步放手"是什么意思。</div><div style="margin-top:8px"><a href="#/c00">开始 →</a></div></div>
+   <div class="card"><div class="ct">每天 3 分钟：学一个方法</div><div class="cap">第 3–9 章七个方法，每章先看开头的「3 分钟版」，当天就练一次。</div><div style="margin-top:8px"><a href="#/c03">开始 →</a></div></div>
+   <div class="card"><div class="ct">${last?'继续上次读到的':'按孩子年龄读'}</div><div class="cap">${last?esc(last.no+' '+last.title):'用上面的生日或年龄段，打开孩子当前阶段的那一章。'}</div><div style="margin-top:8px"><a href="#/${last?last.id:'c10'}">${last?'继续 →':'开始 →'}</a></div></div></div>
+  <div class="sec-head"><span class="sec-badge">3</span><span class="sec-title">全书目录</span><span class="sec-meta">${CH.length} 章 · ${L.length<CH.length?'统计中…':fmtNum(tot.chars)+' 字 · '+tot.says+' 组原话对照'} · ${Object.keys(EV).length} 条研究证据 · 已读 ${pct}%</span></div>
+  <div class="ov-grid">${TOC.parts.map(p=>`<div class="card"><div class="ct">${esc(p.name)}</div><div class="cap" style="margin-bottom:6px">${esc(p.desc)}</div><div class="clist">${p.chapters.map(ch=>{const c=BYID[ch.id];return `<a href="#/${ch.id}"><span class="no">${esc(ch.no)}</span>${esc(ch.title)}<span class="m">${read.has(ch.id)?'<span class="badge bb">已读</span>':c.loaded?'约 '+c.stats.min+' 分钟':''}</span></a>`}).join('')}</div></div>`).join('')}</div>
   <div class="sec-head"><span class="sec-badge">4</span><span class="sec-title">体系一张图</span></div>
-  <figure class="fig wide" data-fig="hand"><div class="frame">${FIGS.hand}<span class="zoom">点击放大</span></div><figcaption>主导权移交曲线：0–18 岁，父母的角色从照顾者变成顾问</figcaption></figure>`;
-  bindFigs();window.scrollTo(0,0);
+  <figure class="fig wide" data-fig="hand"><div class="frame">${FIGS.hand}<span class="zoom">点击放大</span></div><figcaption>主导权移交曲线：0–18 岁，父母的角色从照顾者变成顾问</figcaption></figure>
+  <div class="cap" style="margin-top:20px;text-align:center">免费开源（内容 CC BY-NC-SA 4.0）· 不能替代医生和专业人员的诊断 · <a href="https://github.com/Creamviz/growth-theory" target="_blank">GitHub</a></div>`;
+  bindKid();bindFigs();window.scrollTo(0,0);
 }
-function chapter(id,hid){
-  const c=BYID[id];if(!c)return overview();OPEN.add(id);store.set('last',id);
+async function chapter(id,hid){
+  const c=BYID[id];if(!c)return overview();OPEN.add(id);store.set('last',id);setCrumb(c);
+  if(!c.loaded){$('#view').innerHTML='<div class="cap" style="padding:40px;text-align:center">正在打开这一章…</div>';
+    try{await loadChapter(c)}catch(e){$('#view').innerHTML=`<div class="card"><div class="ct">这一章没有加载成功</div><div class="cap">可能是网络不稳定。其他章节不受影响。</div><button class="btn btn-primary" style="margin-top:10px" onclick="route()">重试</button></div>`;return}
+    if((location.hash.match(/#\/(c\d\d)/)||[])[1]!==id)return}
   const i=CH.indexOf(c),prev=CH[i-1],next=CH[i+1],p=TOC.parts.find(p=>p.chapters.some(x=>x.id===id));
-  setCrumb(c);
   const body=marked.parse(prep(c.md));
   $('#view').innerHTML=`<div class="hero"><div class="kick">${esc(p.name)}<span>/　${c.no==='序'?'序章':'第 '+esc(c.no)+' 章'}</span></div>
    <h1><span class="n">${esc(c.no)}</span>${esc(c.title)}</h1><div class="lead">${marked.parseInline(c.lead)}</div>
-   <div class="stats"><div class="stat"><b>${fmtNum(c.stats.chars)}</b><small>正文字</small></div><div class="stat"><b>${c.stats.secs}</b><small>小节</small></div><div class="stat"><b>${c.stats.figs}</b><small>配图</small></div><div class="stat"><b>${c.stats.says}</b><small>话术对照</small></div><div class="stat"><b>${c.stats.tips}</b><small>要点框</small></div></div></div>
+   <div class="meta">约 ${c.stats.min} 分钟读完 · ${c.stats.secs} 个小节${c.stats.says?` · ${c.stats.says} 组原话对照`:''}${c.stats.quick?' · <a href="#" id="toQuick">先看 3 分钟版 ↓</a>':''}</div></div>
    <article class="doc" id="doc">${body}</article>
+   <div class="usecard"><div><b>把这一章用起来</b><div class="cap">在「成长顾问」里记录孩子的变化、打卡本阶段的练习（数据只存在你自己的设备上）。</div></div><a class="btn btn-primary" href="../app/" target="_blank">打开成长顾问</a></div>
    <div class="donebar">${read.has(id)?'<span class="badge bb">✓ 本章已读</span>':`<button class="btn btn-primary" id="markRead">读完了，标记本章</button>`}</div>
    <div class="pn">${prev?`<a href="#/${prev.id}"><small>← 上一章</small><b>${esc(prev.no)} ${esc(prev.title)}</b></a>`:'<span></span>'}${next?`<a class="nx" href="#/${next.id}"><small>下一章 →</small><b>${esc(next.no)} ${esc(next.title)}</b></a>`:'<span></span>'}</div>`;
-  // 标题编号与 id
   let k=0;$$('#doc h2,#doc h3').forEach(h=>{const hd=c.heads[k++];if(!hd)return;h.id=hd.id;if(hd.num)h.innerHTML=`<span class="hn">${esc(hd.num)}</span>`+esc(hd.text)});
-  // 可勾选清单
-  const ck=store.get().ck||{};$$('#doc input[type=checkbox]').forEach((b,j)=>{const key=id+'-'+j;b.disabled=false;b.checked=!!ck[key];b.onchange=()=>{const s=store.get().ck||{};s[key]=b.checked;store.set('ck',s)}});
+  const ck=store.get().ck||{};$$('#doc input[type=checkbox]').forEach((b,j)=>{const key=id+'-'+(b.parentNode.textContent||'').trim().slice(0,24);b.disabled=false;b.checked=!!ck[key];b.onchange=()=>{const s=store.get().ck||{};s[key]=b.checked;store.set('ck',s)}});
   const mr=$('#markRead');if(mr)mr.onclick=()=>{markRead(id);mr.outerHTML='<span class="badge bb">✓ 本章已读</span>'};
-  bindFigs();renderTree();
-  $$('#t-'+id).forEach(e=>e.classList.add('cur'));const t=$('#t-'+id);if(t)t.scrollIntoView({block:'nearest'});
+  const tq=$('#toQuick');if(tq)tq.onclick=e=>{e.preventDefault();const q=$('#doc .quick');if(q)q.scrollIntoView({block:'start'})};
+  bindFigs();bindEv();renderTree();
   if(hid){const el=document.getElementById(hid);if(el)setTimeout(()=>el.scrollIntoView({block:'start'}),30)}else window.scrollTo(0,0);
   onScroll();
 }
-function markRead(id){read.add(id);store.set('read',[...read]);renderTree();const t=$('#t-'+id);t&&t.classList.add('cur')}
+function markRead(id){read.add(id);store.set('read',[...read]);renderTree()}
+function expand(q){const ql=q.toLowerCase();const terms=new Set([ql]);for(const [k,v] of Object.entries(CONFIG.syn)){if(ql.includes(k.toLowerCase()))v.forEach(x=>terms.add(x.toLowerCase()))}return [...terms]}
 function search(q){
-  setCrumb(null);$('#crumb').innerHTML=`<a href="#/">知识库</a><span class="sep">/</span><b>搜索「${esc(q)}」</b>`;
-  const ql=q.toLowerCase(),res=[];
-  CH.forEach(c=>c.secs.forEach(s=>{const t=(s.title+' '+s.text);const i=t.toLowerCase().indexOf(ql);if(i<0)return;
-    const score=(s.title.toLowerCase().includes(ql)?10:0)+(t.toLowerCase().split(ql).length-1);
-    const from=Math.max(0,i-40);res.push({c,s,score,snip:(from?'…':'')+t.slice(from,i+90)+'…'})}));
+  setCrumb(null,`搜索「${q}」`);const terms=expand(q),res=[];
+  CH.filter(c=>c.loaded).forEach(c=>c.secs.forEach(s=>{const t=(s.title+' '+s.text),tl=t.toLowerCase();let score=0,pos=-1;
+    terms.forEach((w,wi)=>{const i=tl.indexOf(w);if(i<0)return;if(pos<0)pos=i;score+=(s.title.toLowerCase().includes(w)?10:0)+(tl.split(w).length-1)*(wi?0.6:1)});
+    if(score<=0)return;if(c.id==='c20')score+=3;const from=Math.max(0,pos-40);res.push({c,s,score,snip:(from?'…':'')+t.slice(from,pos+90)+'…'})}));
   res.sort((a,b)=>b.score-a.score);
-  const hl=s=>esc(s).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),m=>`<mark>${m}</mark>`);
-  $('#view').innerHTML=`<div class="sec-head" style="margin-top:0"><span class="sec-badge">⌕</span><span class="sec-title">搜索「${esc(q)}」</span><span class="sec-meta">${res.length} 处</span></div>
-   ${res.slice(0,60).map(r=>`<a class="sr" href="#/${r.c.id}${r.s.id?'/'+r.s.id:''}"><small>${esc(r.c.no)} ${esc(r.c.title)}</small><br><b>${hl(r.s.title)}</b><p>${hl(r.snip)}</p></a>`).join('')||'<div class="card cap">没有找到。试试换个说法，比如「发脾气」「睡觉」「作业」「手机」。</div>'}`;
+  const rx=new RegExp(terms.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'gi');const hl=s=>esc(s).replace(rx,m=>`<mark>${m}</mark>`);
+  $('#view').innerHTML=`<div class="sec-head" style="margin-top:0"><span class="sec-badge">⌕</span><span class="sec-title">搜索「${esc(q)}」</span><span class="sec-meta">${res.length} 处${terms.length>1?' · 也搜了：'+esc(terms.slice(1).join('、')):''}${ALL?'':' · 部分章节还在加载'}</span></div>
+   ${res.slice(0,60).map(r=>`<a class="sr" href="#/${r.c.id}${r.s.id?'/'+r.s.id:''}"><small>${esc(r.c.no)} ${esc(r.c.title)}</small><br><b>${hl(r.s.title)}</b><p>${hl(r.snip)}</p></a>`).join('')||`<div class="card"><div class="ct">没找到「${esc(q)}」</div><div class="cap">试试换个说法，或者直接点下面的常见问题：</div>${troubleBox()}</div>`}`;
 }
 function bindFigs(){$$('.fig').forEach(f=>f.onclick=()=>{$('#modalBody').innerHTML=f.querySelector('svg').outerHTML+`<div class="cap" style="text-align:center;margin-top:8px">${f.querySelector('figcaption').textContent}</div>`;$('#modal').classList.add('on')})}
+function bindEv(){$$('.ev').forEach(a=>a.onclick=e=>{e.preventDefault();e.stopPropagation();const id=a.dataset.ev,v=EV[id];if(!v)return;
+  $('#modalBody').innerHTML=`<div class="evcard"><div class="kick">研究证据 ${esc(id)} · 证据等级 <b>${esc(v.grade)}（${esc(GRADE[v.grade]||'')}）</b></div><h3>${esc(v.claim)}</h3>
+   <table><tr><th>来源</th><td>${esc(v.source)}</td></tr><tr><th>研究类型</th><td>${esc(v.type)}</td></tr><tr><th>本站阅读深度</th><td>${esc(v.depth||'')}</td></tr></table>
+   <div class="cap">等级说明：A 强＝多项研究一致；B 中＝有研究支持但有限；C 弱＝经验或理论为主；X＝曾流行、已被修正。</div>
+   <div style="margin-top:12px;display:flex;gap:8px"><a class="btn btn-primary" href="${esc(v.url)}" target="_blank" rel="noopener">查看原文（多为英文）</a><button class="btn" onclick="document.getElementById('modal').classList.remove('on')">关闭</button></div></div>`;
+  $('#modal').classList.add('on')})}
 // ===6 事件===
 function onScroll(){const d=$('#doc');const pr=$('#prog');if(!d){pr.style.width=0;return}
   const r=d.getBoundingClientRect(),h=r.height-innerHeight+200;const p=Math.min(1,Math.max(0,-r.top/h));pr.style.width=(p*100)+'%';
   const hs=$$('#doc h2,#doc h3');let cur=null;for(const h of hs){if(h.getBoundingClientRect().top<110)cur=h;else break}
-  $$('.sub a.on').forEach(a=>a.classList.remove('on'));if(cur){const a=$(`.chi.cur [data-h="${cur.id}"]`);if(a){a.classList.add('on')}}
+  $$('.sub a.on').forEach(a=>a.classList.remove('on'));if(cur){const a=$(`.chi.cur [data-h="${cur.id}"]`);if(a)a.classList.add('on')}
   const id=(location.hash.match(/#\/(c\d\d)/)||[])[1];if(id&&p>.97&&!read.has(id)){markRead(id);const mr=$('#markRead');if(mr)mr.outerHTML='<span class="badge bb">✓ 本章已读</span>'}}
 addEventListener('scroll',debounce(onScroll,40),{passive:true});
 function route(){$('#side').classList.remove('on');$('#mask').classList.remove('on');
   const h=decodeURIComponent(location.hash.slice(2));if(h.startsWith('search?q=')){const q=h.slice(9);$('#q').value=q;return search(q)}
   const [id,hid]=h.split('/');if(id&&BYID[id])chapter(id,hid);else{renderTree();overview()}}
 addEventListener('hashchange',route);
-$('#q').addEventListener('input',debounce(e=>{const q=e.target.value.trim();if(q)location.hash='#/search?q='+encodeURIComponent(q);else location.hash='#/'},250));
-addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#q').focus();$('#side').classList.add('on')}if(e.key==='Escape')$('#modal').classList.remove('on')});
+$('#q').addEventListener('input',debounce(e=>{const q=e.target.value.trim();if(q)location.hash='#/search?q='+encodeURIComponent(q);else location.hash='#/'},300));
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#side').classList.add('on');$('#q').focus()}if(e.key==='Escape')$('#modal').classList.remove('on')});
 $('#expAll').onclick=()=>{CH.forEach(c=>OPEN.add(c.id));$$('.part').forEach(p=>p.classList.remove('fold'));$$('.chi').forEach(c=>c.classList.add('open'))};
 $('#colAll').onclick=()=>{OPEN.clear();$$('.chi').forEach(c=>c.classList.remove('open'))};
 $('#fsp').onclick=()=>{fs=Math.min(CONFIG.fsMax,fs+1);document.documentElement.style.setProperty('--fs',fs+'px');store.set('fs',fs)};
 $('#fsm').onclick=()=>{fs=Math.max(CONFIG.fsMin,fs-1);document.documentElement.style.setProperty('--fs',fs+'px');store.set('fs',fs)};
 $('#menu').onclick=()=>{if(innerWidth<=900){$('#side').classList.add('on');$('#mask').classList.add('on')}else document.body.classList.toggle('noside')};
+$('#msearch').onclick=()=>{$('#side').classList.add('on');$('#mask').classList.add('on');setTimeout(()=>$('#q').focus(),250)};
 $('#theme').onclick=()=>{const d=document.documentElement.dataset.theme==='dark'?'':'dark';document.documentElement.dataset.theme=d;store.set('theme',d)};
-if(st.theme)document.documentElement.dataset.theme=st.theme;$('#mask').onclick=()=>{$('#side').classList.remove('on');$('#mask').classList.remove('on')};
-$('#modal').onclick=()=>$('#modal').classList.remove('on');
+$('#mask').onclick=()=>{$('#side').classList.remove('on');$('#mask').classList.remove('on')};
+$('#modal').onclick=e=>{if(e.target.id==='modal'||e.target.closest('.fig, svg'))$('#modal').classList.remove('on')};
 // ===7 启动===
 (async()=>{
-  try{
-    TOC=await (await fetch(CONFIG.toc)).json();
-    const list=TOC.parts.flatMap(p=>p.chapters);
-    const [mds,ev]=await Promise.all([Promise.all(list.map(ch=>fetch(CONFIG.chapters+ch.file).then(r=>r.text()))),fetch(CONFIG.evidence).then(r=>r.text()).catch(()=>'')]);
-    parseCsv(ev.replace(/^\ufeff/,'')).slice(1).forEach(r=>{if(r[0])EV[r[0]]={source:r[1],url:r[2],type:r[3],claim:r[4],grade:r[5]}});
-    CH=list.map((ch,i)=>{const c={...ch,md:mds[i]};analyse(c);c.title=ch.title;BYID[c.id]=c;return c});
-    route();
-  }catch(e){$('#view').innerHTML=`<div class="card">知识库加载失败：${esc(e.message)}，请刷新重试。</div>`}
+  try{TOC=await (await fetch(CONFIG.toc)).json()}catch(e){$('#view').innerHTML=`<div class="card">目录加载失败，请检查网络后刷新。</div>`;return}
+  CH=TOC.parts.flatMap(p=>p.chapters).map(ch=>({...ch,loaded:false}));CH.forEach(c=>BYID[c.id]=c);
+  const evP=fetch(CONFIG.evidence).then(r=>r.text()).then(t=>{parseCsv(t.replace(/^﻿/,'')).slice(1).forEach(r=>{if(r[0])EV[r[0]]={source:r[1],url:r[2],type:r[3],claim:r[4],grade:r[5],depth:r[6]}})}).catch(()=>{});
+  const first=(location.hash.match(/#\/(c\d\d)/)||[])[1];
+  await Promise.race([evP,new Promise(r=>setTimeout(r,2500))]);
+  if(first&&BYID[first])await loadChapter(BYID[first]).catch(()=>{});
+  route();
+  // 后台加载其余章节（单章失败不影响全站）
+  await Promise.allSettled(CH.map(c=>loadChapter(c)));ALL=true;
+  const h=location.hash;if(h.startsWith('#/search'))route();else if(!h||h==='#/'||h==='#')overview();else renderTree();
 })();
 </script>
 </body>

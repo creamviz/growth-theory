@@ -119,7 +119,9 @@ function ageLabel(m) {
 function stageFor(m) {
   const lst = K.stages.stages;
   if (m < 0) return { ...lst[0], upcoming: true };
-  return lst.find(x => m >= x.from && m < x.to) || { id: 'beyond', from: 36, to: 999, name: '3 岁以上', focus: '3–6 岁知识库将在 v2 上线（依据教育部《3-6岁儿童学习与发展指南》）。', development: {}, parenting: [], games: [], care: {}, warnings: null, beyond: true };
+  const hit = lst.find(x => m >= x.from && m < x.to); if (hit) return hit;
+  const B = m < 72 ? ['c17', '3–6 岁', '游戏、规则和情绪：让孩子参与定规则，大量玩角色扮演和规则游戏。'] : m < 144 ? ['c18', '6–12 岁', '学习习惯、能力感和自我管理：支持不控制，作业逐步交给孩子。'] : ['c19', '12–18 岁', '关系第一，规则从"我定"变成"我们谈"，每年交出几件事给孩子自己管。'];
+  return { id: 'beyond', from: 36, to: 999, name: B[1], focus: B[2], chapter: B[0], development: {}, parenting: [], games: [], care: {}, warnings: null, beyond: true };
 }
 const nextStage = m => K.stages.stages.find(x => x.from > Math.max(m, 0)) || null;
 const nextCheckpoint = m => { const c = K.stages.checkpoints.find(x => x >= Math.ceil(Math.max(m, 0))); return c == null ? null : c; };
