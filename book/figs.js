@@ -1,12 +1,12 @@
 // ===== 配图（SVG）· CreamViz 蓝紫色板，无绿色 =====
 (function(){
-const C={b:'#5470c6',l:'#7bc6e6',y:'#fac858',p:'#9a60b4',c:'#ff9f7f',r:'#ee6666',t:'#1F2937',m:'#4B5563',g:'#D0D5DD',bg:'#F4F5F8'};
+const C={b:'#E8456B',l:'#4F8FCB',y:'#F5B041',p:'#8E7CC3',c:'#FF9F7F',r:'#D9363E',t:'#1F2937',m:'#6B7280',g:'#E6E8EC',bg:'#FDF1F4'};
 const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.fs||13}" font-weight="${o.fw||600}" fill="${o.c||C.t}" text-anchor="${o.a||'middle'}" font-family="Noto Sans SC,PingFang SC,Microsoft YaHei,sans-serif">${s}</text>`;
 const R=(x,y,w,h,f,o={})=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx??10}" fill="${f}" ${o.s?`stroke="${o.s}" stroke-width="${o.sw||1.5}"`:''} ${o.op?`opacity="${o.op}"`:''}/>`;
 const A=(x1,y1,x2,y2,c=C.m)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="2" marker-end="url(#ah)"/>`;
 const DEF=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${C.m}"/></marker>
-<linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#5470c6"/><stop offset="1" stop-color="#7bc6e6"/></linearGradient>
-<linearGradient id="gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5470c6" stop-opacity=".35"/><stop offset="1" stop-color="#5470c6" stop-opacity=".05"/></linearGradient></defs>`;
+<linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#F0628A"/><stop offset="1" stop-color="#F7A6B9"/></linearGradient>
+<linearGradient id="gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8456B" stop-opacity=".35"/><stop offset="1" stop-color="#E8456B" stop-opacity=".05"/></linearGradient></defs>`;
 const S=(h,body)=>`<svg viewBox="0 0 720 ${h}" xmlns="http://www.w3.org/2000/svg" role="img">${DEF}${body}</svg>`;
 const F={};
 // 1 六层
@@ -32,7 +32,7 @@ F.hand=(()=>{const P=[[0,95],[1,85],[2,70],[3,50],[4,25]],X=i=>110+i*130,Y=v=>40
  const line=P.map(([i,v])=>`${X(i)},${Y(v)}`).join(' ');let s=`<polygon points="${X(0)},${Y(100)} ${line} ${X(4)},${Y(100)}" fill="${C.b}" fill-opacity=".18"/><polygon points="${X(0)},${Y(0)} ${line} ${X(4)},${Y(0)}" fill="${C.l}" fill-opacity=".25"/>`;
  s+=`<polyline points="${line}" fill="none" stroke="${C.b}" stroke-width="3"/>`;const lab=['0–1 岁','1–3 岁','3–6 岁','6–12 岁','12–18 岁'],role=['照顾者','守护者','引导者','教练','顾问'];
  P.forEach(([i,v])=>{s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="6" fill="#fff" stroke="${C.b}" stroke-width="3"/>`+T(X(i),Y(v)-12,`${v} : ${100-v}`,{fw:800,fs:12.5,c:C.b})+T(X(i),290,lab[i],{fw:800})+T(X(i),310,role[i],{c:C.m,fs:12});});
- return S(330,s+T(150,Y(100)+26,'父母主导的部分',{a:'start',fw:800,c:C.b})+T(640,Y(0)-10,'孩子主导的部分',{a:'end',fw:800,c:'#2d7fa3'})+`<line x1="60" y1="${Y(0)}" x2="680" y2="${Y(0)}" stroke="${C.g}"/>`);})();
+ return S(330,s+T(150,Y(100)+26,'父母主导的部分',{a:'start',fw:800,c:C.b})+T(640,Y(0)-10,'孩子主导的部分',{a:'end',fw:800,c:'#3B74AD'})+`<line x1="60" y1="${Y(0)}" x2="680" y2="${Y(0)}" stroke="${C.g}"/>`);})();
 // 6 七方法
 F.seven=(()=>{let s='';s+=`<polygon points="360,20 470,110 250,110" fill="${C.r}" fill-opacity=".18" stroke="${C.r}"/>`+T(360,75,'纠正',{fw:900,c:C.r})+T(360,95,'6 规则与后果',{fs:11.5});
  s+=`<polygon points="250,118 470,118 560,208 160,208" fill="${C.y}" fill-opacity=".22" stroke="${C.y}"/>`+T(360,155,'引导：让好行为变多',{fw:900,c:'#b06000'})+T(360,180,'4 描述性鼓励　·　5 有效指令与有限选择',{fs:12});
@@ -53,7 +53,7 @@ F.teen=(()=>{const X=a=>70+(a-10)*40,Y=v=>260-v*2;let p1='',p2='';for(let a=10;a
  let s=`<rect x="${X(13)}" y="20" width="${X(17.5)-X(13)}" height="240" fill="${C.r}" fill-opacity=".08"/>`+T((X(13)+X(17.5))/2,40,'冒险高发区',{c:C.r,fw:800});
  s+=`<polyline points="${p1}" fill="none" stroke="${C.c}" stroke-width="3.5"/><polyline points="${p2}" fill="none" stroke="${C.b}" stroke-width="3.5"/>`;
  s+=`<line x1="70" y1="260" x2="680" y2="260" stroke="${C.g}"/>`;for(let a=10;a<=25;a+=5)s+=T(X(a),282,a+' 岁',{c:C.m,fs:12});
- s+=T(X(15.5),Y(92)-6,'奖赏系统（油门）：寻求刺激、在意同伴',{c:'#d9603a',fw:800,fs:12.5})+T(X(23),Y(93)-10,'控制系统（刹车）',{c:C.b,fw:800,fs:12.5});
+ s+=T(X(15.5),Y(92)-6,'奖赏系统（油门）：寻求刺激、在意同伴',{c:'#D9603A',fw:800,fs:12.5})+T(X(23),Y(93)-10,'控制系统（刹车）',{c:C.b,fw:800,fs:12.5});
  return S(300,s);})();
 // 10 场景通用顺序
 F.flow=(()=>{const N=[['安全','移开危险，必要时抱离'],['大人先冷静','深呼吸，降低声音'],['连接','接住情绪，命名'],['引导','规则、办法、后果'],['修复复盘','抱一抱，事后再聊']],col=[C.r,C.y,C.b,C.p,C.l];
