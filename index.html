@@ -157,7 +157,7 @@ const CONFIG={
     {id:'path',name:'30天路径',ico:'🗓️',grp:'使用'},
     {id:'myths',name:'误区闪卡',ico:'🃏',grp:'使用'},
     {id:'check',name:'爆文五问',ico:'🔎',grp:'使用'},
-    {id:'book',name:'育儿体系知识库（13 章）',ico:'📖',grp:'学习',href:'book/'},
+    {id:'book',name:'育儿体系知识库（24 章）',ico:'📖',grp:'学习',href:'book/'},
     {id:'system',name:'育儿体系（总览）',ico:'🌳',grp:'学习'},
     {id:'skeleton',name:'理论骨架',ico:'🧭',grp:'学习',file:'skeleton'},
     {id:'cards',name:'理论卡',ico:'📇',grp:'学习',file:'cards'},
@@ -238,7 +238,7 @@ const VIEWS={
     const pr=progress(pathItems(pm));const m=ageMonths(S.birth),st=stageOf(m);
     const meta=sections(sk).find(s=>s.title.includes('元问题'));
     const qs=meta?[...meta.body.matchAll(/^\d+\.\s+\*\*(.+?)\*\*（(.+?)）/gm)].map(x=>({q:x[1],t:x[2]})):[];
-    return `<a href="book/" style="display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,#5470c6,#7bc6e6);color:#fff;border-radius:18px;padding:18px 22px;margin-bottom:18px;text-decoration:none;box-shadow:0 4px 18px rgba(84,112,198,.35)"><div style="font-size:34px">📖</div><div style="flex:1"><div style="font-size:18px;font-weight:900">育儿体系知识库 · 从出生到成年</div><div style="font-size:13px;opacity:.92;margin-top:4px">13 章 · 七个核心方法 · 0–18 岁分阶段实操 · 高频场景手册 · 每个方法都有步骤、原话示范和证据</div></div><div style="font-weight:900;background:rgba(255,255,255,.22);border-radius:12px;padding:8px 14px">开始阅读 →</div></a>
+    return `<a href="book/" style="display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,#5470c6,#7bc6e6);color:#fff;border-radius:18px;padding:18px 22px;margin-bottom:18px;text-decoration:none;box-shadow:0 4px 18px rgba(84,112,198,.35)"><div style="font-size:34px">📖</div><div style="flex:1"><div style="font-size:18px;font-weight:900">育儿体系知识库 · 从出生到成年</div><div style="font-size:13px;opacity:.92;margin-top:4px">24 章 · 七个核心方法 · 0–3 岁按月龄 7 章 · 3–18 岁分阶段 · 高频场景手册 · 每个方法都有研究证据、步骤和原话示范</div></div><div style="font-weight:900;background:rgba(255,255,255,.22);border-radius:12px;padding:8px 14px">开始阅读 →</div></a>
     <div class="g4">
       <div class="kpi-card kc-blue"><div class="kl">证据来源</div><div class="kn">${ev.length}<small>条</small></div><div class="kd">DOI 全部核验</div><div class="ki">📚</div></div>
       <div class="kpi-card kc-lake"><div class="kl">A 级强证据</div><div class="kn">${ev.filter(e=>e.grade==='A').length}<small>条</small></div><div class="kd">可作为默认推荐</div><div class="ki">🎯</div></div>
