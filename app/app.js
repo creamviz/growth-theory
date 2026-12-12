@@ -175,7 +175,7 @@ function shell() {
   $('#app').innerHTML = `<div class="layout">
     <aside class="side">
       <div class="logo"><div class="logo-mark">${I('sprout').replace('<svg', '<svg style="width:19px;height:19px;color:#fff"')}</div><div><b>成长顾问</b><small>家庭养育顾问 · 成长记录</small></div></div>
-      <nav class="nav">${NAV.map(n => `<a href="#/${n.k}" data-k="${n.k}">${I(n.icon)}${n.name}</a>`).join('')}<a href="../" target="_blank">${I('book')}理论学习站</a></nav>
+      <nav class="nav">${NAV.map(n => `<a href="#/${n.k}" data-k="${n.k}">${I(n.icon)}${n.name}</a>`).join('')}<a href="../" target="_blank">${I('book')}理论学习站</a><a href="../book/" target="_blank">${I('book')}育儿体系知识库</a></nav>
       <div class="foot">v${esc(S.version)} · <span class="cv">© CreamViz by Alin</span></div>
     </aside>
     <div class="main">
@@ -570,7 +570,7 @@ PAGES.system = async v => {
   const tabs = [['overview', '体系总览'], ['stage', '阶段路线'], ['theory', '理论库'], ['books', '书单'], ['mine', '我的学习']];
   let body = '';
   if (sysTab === 'overview') {
-    body = `<div class="card"><div class="ct">为什么需要一套体系</div><div style="font-size:14px;margin:8px 0">${esc(sys.intro.why)}</div>
+    body = `<a class="card" href="../book/" target="_blank" style="display:block;margin-bottom:14px;background:var(--accent-grad);color:#fff"><div style="font-size:16px;font-weight:900">📖 育儿体系知识库：13 章完整阅读</div><div style="font-size:13px;opacity:.92;margin-top:4px">七个核心方法的步骤和原话示范、0–18 岁分阶段实操、高频场景应对手册</div></a><div class="card"><div class="ct">为什么需要一套体系</div><div style="font-size:14px;margin:8px 0">${esc(sys.intro.why)}</div>
       <ol class="dots" style="padding-left:20px">${sys.intro.path.map(x => `<li>${esc(x)}</li>`).join('')}</ol><div class="cap">${esc(sys.intro.promise)}</div></div>
     ${secHead(1, '六层主干', '从上往下推，每一层回答一个问题')}
     <div class="g3">${sys.overview.layers.map(l => `<div class="card"><div class="ch"><div class="ct">${l.n}. ${esc(l.name)}</div></div><div class="cap">${esc(l.q)}</div><div style="font-size:13.5px">${esc(l.text)}</div></div>`).join('')}</div>
@@ -594,6 +594,7 @@ PAGES.system = async v => {
         <div class="cap"><b>必读：</b></div>${st.learn.read.map(bk).map(b => `<a class="btn btn-sm ${my[b.id]?.status === 'done' ? 'active' : ''}" style="margin:0 6px 6px 0" href="#/system?tab=books&book=${b.id}">${b.type === 'official' ? '📄' : '📖'} ${esc(b.title.split('：')[0])}${my[b.id] ? ' · ' + READ_ST[my[b.id].status] : ''}</a>`).join('')}
         <div class="cap" style="margin-top:6px"><b>选读：</b></div>${st.learn.optional.map(bk).map(b => `<a class="btn btn-sm" style="margin:0 6px 6px 0" href="#/system?tab=books&book=${b.id}">📖 ${esc(b.title.split('：')[0])}</a>`).join('')}
         <div class="cap" style="margin-top:8px"><b>本阶段练习：</b>${esc(st.learn.practice)}</div><div class="cap"><b>怎么算学会了：</b>${esc(st.learn.check)}</div></div></div>
+    <a class="btn btn-primary" style="margin-top:12px" href="../book/#/c0${4 + sys.stages.indexOf(st)}" target="_blank">📖 读本阶段完整章节：做什么、怎么做、怎么说</a>
     ${st.sub.length ? `<div class="cap" style="margin-top:10px">细分月龄段的发展特点和亲子游戏，见 <a href="#/library">知识库 → 阶段指南</a>。</div>` : ''}`;
   } else if (sysTab === 'theory') {
     const tid = qs.get('t');
