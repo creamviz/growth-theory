@@ -22,6 +22,7 @@ const P = {
   alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  layers: '<path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/><path d="m2 18 10 5 10-5" opacity=".5"/>',
   sprout: '<path d="M12 20v-8"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 14c0-3-2-5-6-5 0 3 2 5 6 5z"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
@@ -155,13 +156,14 @@ function renderOnboard() {
   </form></div><div class="cv-mark">© CreamViz by Alin</div>`;
   $('#kidForm').onsubmit = async e => {
     e.preventDefault();
-    try { const r = await api('POST', '/api/children', Object.fromEntries(new FormData(e.target))); S.childId = r.id; localStorage.setItem('ga_child', r.id); boot(); }
+    try { const r = await api('POST', '/api/children', Object.fromEntries(new FormData(e.target))); S.childId = r.id; localStorage.setItem('ga_child', r.id); location.hash = '#/system'; boot(); }
     catch (err) { toast(err.message); }
   };
 }
 
 // ---------- 骨架 ----------
 const NAV = [
+  { k: 'system', name: '育儿体系', icon: 'layers' },
   { k: 'home', name: '工作台', icon: 'home' },
   { k: 'records', name: '成长记录', icon: 'camera' },
   { k: 'growth', name: '发育追踪', icon: 'chart' },
@@ -186,13 +188,14 @@ function shell() {
       <main class="content" id="view"></main>
     </div>
   </div>
-  <nav class="mob-nav">${NAV.filter(n => n.k !== 'library').map(n => `<a href="#/${n.k}" data-k="${n.k}">${I(n.icon)}${n.name}</a>`).join('')}</nav>`;
+  <nav class="mob-nav">${NAV.filter(n => !['library', 'settings'].includes(n.k)).map(n => `<a href="#/${n.k}" data-k="${n.k}">${I(n.icon)}${n.name}</a>`).join('')}</nav>`;
   $('#childSel').onchange = e => { S.childId = e.target.value; localStorage.setItem('ga_child', S.childId); route(); };
   $('#userChip').onclick = () => { location.hash = '#/settings'; };
 }
 
 const PAGES = {};
 async function route() {
+  if (!$('#pageTitle')) return; // 骨架还没渲染（建档后跳转瞬间）
   const k = (location.hash.replace('#/', '') || 'home').split('?')[0];
   const page = PAGES[k] ? k : 'home';
   $$('.nav a, .mob-nav a').forEach(a => a.classList.toggle('on', a.dataset.k === page));
@@ -222,7 +225,7 @@ PAGES.home = async v => {
   const upcoming = s.upcoming;
   const cp = d.nextCheckpoint;
   const pend = d.pendingChecks.filter(p => p.done < p.total);
-  v.innerHTML = `
+  v.innerHTML = `${learnCard(d)}
   <div class="hero"><div class="hero-row">
     <div style="flex:1;min-width:240px">
       <div class="cm">${esc(c.nickname || c.name)}</div>
@@ -527,6 +530,103 @@ function bindFeedback(v) {
 
 // ---------- 知识库 ----------
 let libTab = 'stage', libStage = null;
+// ---------- 育儿体系 ----------
+const GRADE = { A: ['bb', 'A 证据强'], B: ['bl', 'B 证据中'], C: ['bp', 'C 经验/理论'], X: ['br', 'X 被高估'], 官方: ['bb', '官方指南'] };
+const gradeBadge = g => { const x = GRADE[g] || ['bg', g]; return `<span class="badge ${x[0]}">${x[1]}</span>`; };
+const READ_ST = { want: '想读', reading: '在读', done: '读完' };
+function learnCard(d) {
+  if (!d.system) return '';
+  const done = d.reading.overview?.status === 'done', st = d.system.stage;
+  if (!done) return `<div class="alert blue" style="margin-bottom:14px">${I('layers')}<div><b>先花 10 分钟读懂这套育儿体系。</b>工作台上的活动、记录和建议，都是从这套体系推出来的。<a href="#/system">现在去看 →</a></div></div>`;
+  const books = d.system.books.slice(0, 3);
+  return `<div class="card" style="margin-bottom:14px"><div class="ch"><div class="ct">${esc(st.key)} · 这个阶段你要学什么</div><a class="cm" href="#/system?tab=stage">完整路线 →</a></div>
+    <div class="cap">${esc(st.learn.what)}　·　练习：${esc(st.learn.practice)}</div>
+    <div class="seg">${books.map(b => `<a class="btn btn-sm ${d.reading[b.id]?.status === 'done' ? 'active' : ''}" href="#/system?tab=books&book=${b.id}">${b.type === 'official' ? '📄' : '📖'} ${esc(b.title.split('：')[0])}${d.reading[b.id] ? ' · ' + READ_ST[d.reading[b.id].status] : ''}</a>`).join('')}</div></div>`;
+}
+function bookCard(b, sys, my, fam, open) {
+  const mine = my[b.id]; const others = (fam[b.id] || []).filter(r => r.member_id !== S.me.id && r.status === 'done');
+  const th = b.theories.map(id => sys.theories.find(t => t.id === id)).filter(Boolean);
+  return `<div class="card book" id="book-${b.id}" style="margin-bottom:12px">
+    <div class="ch"><div class="ct">${b.type === 'official' ? '📄' : '📖'} ${esc(b.title)}</div>${gradeBadge(b.grade)}</div>
+    <div class="cap">${b.original ? esc(b.original) + ' · ' : ''}${esc(b.author)} · ${esc(b.cn)}${b.url ? ` · <a href="${esc(b.url)}" target="_blank" rel="noopener">免费阅读原文</a>` : ''}</div>
+    <div style="font-size:14px;margin:6px 0">${esc(b.core)}</div>
+    ${open ? `<div class="g2" style="margin-top:8px">
+      <div><div class="ct" style="font-size:13px">核心观点</div><ul class="dots">${b.ideas.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+      <div><div class="ct" style="font-size:13px">在家怎么用</div><ul class="dots">${b.use.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        <div class="alert amber" style="margin-top:8px;font-size:12.5px">${I('info')}<div><b>局限：</b>${esc(b.limits)}</div></div></div></div>
+      <div class="cap" style="margin-top:6px">对应理论：${th.map(t => `<a href="#/system?tab=theory&t=${t.id}">${esc(t.name)}</a>`).join('、') || '—'}　·　适合阶段：${b.stages.map(id => sys.stages.find(x => x.id === id)?.key).join('、')}</div>
+      <div class="field" style="margin-top:8px"><label>我的读书笔记：我家要改的一个做法</label><textarea class="textarea" data-note="${b.id}" placeholder="读完写一句，比如：孩子哭闹时先说出他的感受，不急着讲道理">${esc(mine?.note || '')}</textarea></div>` : ''}
+    <div class="toolbar" style="margin-top:10px;margin-bottom:0">${Object.entries(READ_ST).map(([k, n]) => `<button class="btn btn-sm ${mine?.status === k ? 'active' : ''}" data-rs="${b.id}" data-v="${k}">${n}</button>`).join('')}
+      ${others.length ? `<span class="cm">${others.map(o => esc(o.who)).join('、')} 已读完</span>` : ''}<span class="grow"></span>
+      ${open ? '' : `<a class="btn btn-sm" href="#/system?tab=books&book=${b.id}">展开读书卡</a>`}</div></div>`;
+}
+let sysTab = 'overview';
+PAGES.system = async v => {
+  const qs = new URLSearchParams(location.hash.split('?')[1] || '');
+  if (qs.get('tab')) sysTab = qs.get('tab');
+  const d = await api('GET', '/api/system?child=' + (child()?.id || ''));
+  const sys = d.system, my = d.reading, fam = d.family;
+  const cur = sys.stages.find(x => x.id === d.current);
+  const tabs = [['overview', '体系总览'], ['stage', '阶段路线'], ['theory', '理论库'], ['books', '书单'], ['mine', '我的学习']];
+  let body = '';
+  if (sysTab === 'overview') {
+    body = `<div class="card"><div class="ct">为什么需要一套体系</div><div style="font-size:14px;margin:8px 0">${esc(sys.intro.why)}</div>
+      <ol class="dots" style="padding-left:20px">${sys.intro.path.map(x => `<li>${esc(x)}</li>`).join('')}</ol><div class="cap">${esc(sys.intro.promise)}</div></div>
+    ${secHead(1, '六层主干', '从上往下推，每一层回答一个问题')}
+    <div class="g3">${sys.overview.layers.map(l => `<div class="card"><div class="ch"><div class="ct">${l.n}. ${esc(l.name)}</div></div><div class="cap">${esc(l.q)}</div><div style="font-size:13.5px">${esc(l.text)}</div></div>`).join('')}</div>
+    ${secHead(2, sys.overview.core.name)}
+    <div class="card"><div style="font-size:14px">${esc(sys.overview.core.text)}</div><div class="cap" style="margin-top:8px">为什么选它当主轴：${sys.overview.core.why.map(esc).join('；')}</div></div>
+    ${secHead(3, '四条护栏', '任何阶段、任何方法都不能突破')}
+    <div class="card"><ol class="dots" style="padding-left:20px">${sys.overview.guardrails.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
+    <div class="toolbar" style="margin-top:14px">${my.overview?.status === 'done' ? `<span class="badge bb">已读完体系总览</span>` : `<button class="btn btn-primary" data-rs="overview" data-v="done">我读完了，去看孩子当前阶段</button>`}</div>`;
+  } else if (sysTab === 'stage') {
+    body = `<div class="seg" style="margin-bottom:12px">${sys.stages.map(x => `<a class="btn btn-sm ${x.id === (qs.get('s') || d.current) ? 'active' : ''}" href="#/system?tab=stage&s=${x.id}">${esc(x.key)}${x.id === d.current ? ' · 当前' : ''}</a>`).join('')}</div>`;
+    const st = sys.stages.find(x => x.id === (qs.get('s') || d.current)) || sys.stages[0];
+    const bk = id => sys.books.find(b => b.id === id);
+    body += `<div class="card"><div class="ch"><div class="ct">${esc(st.key)} · ${esc(st.front)}</div><span class="badge bl">${esc(st.share)}</span></div>
+      <div style="font-size:15px;font-weight:800;margin:6px 0">${esc(st.task)}</div>
+      <div class="cap">主要依据：${st.theories.map(id => sys.theories.find(t => t.id === id)).map(t => `<a href="#/system?tab=theory&t=${t.id}">${esc(t.name)}</a>`).join('、')}</div></div>
+    <div class="g2" style="margin-top:14px">
+      <div class="card"><div class="ct">父母要做的事</div><ul class="dots">${st.actions.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        <div class="cap" style="margin-top:8px"><b>不必焦虑：</b>${esc(st.notWorry)}</div>
+        <div class="alert red" style="margin-top:8px;font-size:12.5px">${I('alert')}<div><b>需要求助的信号：</b>${esc(st.seekHelp)}</div></div></div>
+      <div class="card"><div class="ct">父母要学的</div><div style="font-size:14px;margin:6px 0">${esc(st.learn.what)}</div>
+        <div class="cap"><b>必读：</b></div>${st.learn.read.map(bk).map(b => `<a class="btn btn-sm ${my[b.id]?.status === 'done' ? 'active' : ''}" style="margin:0 6px 6px 0" href="#/system?tab=books&book=${b.id}">${b.type === 'official' ? '📄' : '📖'} ${esc(b.title.split('：')[0])}${my[b.id] ? ' · ' + READ_ST[my[b.id].status] : ''}</a>`).join('')}
+        <div class="cap" style="margin-top:6px"><b>选读：</b></div>${st.learn.optional.map(bk).map(b => `<a class="btn btn-sm" style="margin:0 6px 6px 0" href="#/system?tab=books&book=${b.id}">📖 ${esc(b.title.split('：')[0])}</a>`).join('')}
+        <div class="cap" style="margin-top:8px"><b>本阶段练习：</b>${esc(st.learn.practice)}</div><div class="cap"><b>怎么算学会了：</b>${esc(st.learn.check)}</div></div></div>
+    ${st.sub.length ? `<div class="cap" style="margin-top:10px">细分月龄段的发展特点和亲子游戏，见 <a href="#/library">知识库 → 阶段指南</a>。</div>` : ''}`;
+  } else if (sysTab === 'theory') {
+    const tid = qs.get('t');
+    body = sys.theories.map(t => `<div class="card" id="th-${t.id}" style="margin-bottom:12px;${t.id === tid ? 'box-shadow:0 0 0 2px var(--accent)' : ''}">
+      <div class="ch"><div class="ct">${esc(t.name)}</div>${gradeBadge(t.grade)}</div><div class="cap">${esc(t.people)} · 适用：${esc(t.ages)}</div>
+      <div style="font-size:14px;margin:6px 0">${esc(t.core)}</div>
+      <div class="cap"><b>父母怎么做：</b>${t.doing.map(esc).join('；')}</div>
+      <div class="cap">${t.books.length ? '<b>相关书：</b>' + t.books.map(id => sys.books.find(b => b.id === id)).map(b => `<a href="#/system?tab=books&book=${b.id}">${esc(b.title.split('：')[0])}</a>`).join('、') : ''}${t.evidence.length ? '　<b>证据：</b>' + t.evidence.map(e => `<a href="../#/evidence" target="_blank">${e}</a>`).join(' ') : ''}</div></div>`).join('');
+  } else if (sysTab === 'books') {
+    const open = qs.get('book');
+    const stageFilter = qs.get('s') || '';
+    const list = sys.books.filter(b => !stageFilter || b.stages.includes(stageFilter));
+    body = `<div class="seg" style="margin-bottom:12px"><a class="btn btn-sm ${!stageFilter ? 'active' : ''}" href="#/system?tab=books">全部 ${sys.books.length}</a>${sys.stages.map(x => `<a class="btn btn-sm ${stageFilter === x.id ? 'active' : ''}" href="#/system?tab=books&s=${x.id}">${esc(x.key)}</a>`).join('')}</div>
+      <div class="cap" style="margin-bottom:10px">每本书的观点由成长顾问用自己的话提炼，不替代原书；标注「证据中/弱」的书，读的时候取方法、看清局限。</div>
+      ${list.map(b => bookCard(b, sys, my, fam, b.id === open)).join('')}`;
+  } else {
+    const rows = sys.books.map(b => ({ b, r: my[b.id] })).filter(x => x.r);
+    const done = rows.filter(x => x.r.status === 'done').length;
+    body = `<div class="g3">${kpi('blue', '读完', done, '本', '共 ' + sys.books.length + ' 本', 'book')}${kpi('lake', '在读', rows.filter(x => x.r.status === 'reading').length, '本', '', 'book')}${kpi('purple', '读书笔记', rows.filter(x => x.r.note).length, '条', '每条是一个要改的做法', 'edit')}</div>
+      <div class="card" style="margin-top:14px"><div class="ct">我的书架与笔记</div>${rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>书</th><th>状态</th><th>我家要改的做法</th></tr></thead><tbody>${rows.map(x => `<tr><td><a href="#/system?tab=books&book=${x.b.id}">${esc(x.b.title.split('：')[0])}</a></td><td><span class="badge ${x.r.status === 'done' ? 'bb' : 'bl'}">${READ_ST[x.r.status] || ''}</span></td><td>${esc(x.r.note || '')}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty"><div class="ico">📚</div>还没开始读书<a class="btn btn-primary" href="#/system?tab=stage">看当前阶段该读什么</a></div>`}</div>`;
+  }
+  v.innerHTML = `${cur ? `<div class="cap" style="margin-bottom:8px">${esc(child().nickname || child().name)} 现在处于 <b>${esc(cur.key)}</b>（${esc(cur.front)}）</div>` : ''}
+    <div class="tabs">${tabs.map(([k, n]) => `<a class="btn ${sysTab === k ? 'active' : ''}" href="#/system?tab=${k}">${n}</a>`).join('')}</div>${body}`;
+  $$('[data-rs]', v).forEach(b => b.onclick = async () => {
+    await api('POST', '/api/reading', { book_id: b.dataset.rs, status: b.dataset.v });
+    if (b.dataset.rs === 'overview') { toast('好，接下来看孩子当前阶段'); location.hash = '#/system?tab=stage'; return; }
+    toast(b.dataset.v === 'done' ? '读完了！写一条读书笔记吧' : '已标记'); route();
+  });
+  $$('[data-note]', v).forEach(t => t.onchange = async () => { await api('POST', '/api/reading', { book_id: t.dataset.note, note: t.value.trim() }); toast('笔记已保存'); });
+  const tgt = qs.get('book') ? $('#book-' + qs.get('book')) : qs.get('t') ? $('#th-' + qs.get('t')) : null;
+  if (tgt) setTimeout(() => tgt.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+};
+
 PAGES.library = async v => {
   const K = await loadKnowledge();
   const st = K.stages.stages;

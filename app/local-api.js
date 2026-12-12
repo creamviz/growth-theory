@@ -70,6 +70,7 @@ const PATH = {
   child: id => `children/${id}.json`, record: id => `records/${id}.json`, measure: id => `measures/${id}.json`,
   check: (cid, age, item) => `checks/${cid}/${age}-${hash(item)}.json`, action: id => `actions/${id}.json`,
   consult: id => `consults/${id}.json`, summary: (cid, m) => `summaries/${cid}-${m}.json`,
+  reading: (mid, bid) => `reading/${mid}/${bid}.json`,
 };
 const list = kind => [...MEM.values()].filter(i => i.kind === kind && !i.deletedAt).map(i => i.data);
 const getItem = path => { const i = MEM.get(path); return i && !i.deletedAt ? i.data : null; };
@@ -98,8 +99,8 @@ async function mediaURL(path) {
 let K = null;
 async function knowledge() {
   if (K) return K;
-  const [stages, methods] = await Promise.all(['stages-0-3.json', 'methods.json'].map(f => fetch(CONFIG.contentBase + f).then(r => { if (!r.ok) fail('知识库读取失败：' + f); return r.json(); })));
-  return (K = { stages, methods });
+  const [stages, methods, system] = await Promise.all(['stages-0-3.json', 'methods.json', 'system.json'].map(f => fetch(CONFIG.contentBase + f).then(r => { if (!r.ok) fail('知识库读取失败：' + f); return r.json(); })));
+  return (K = { stages, methods, system });
 }
 function ageMonths(birth, at = new Date()) {
   const b = new Date(birth + 'T00:00:00'); const d = new Date(at);
@@ -133,6 +134,10 @@ function matchCards(text, m, limit = 2) {
     return { c, score };
   }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, limit).map(x => x.c);
 }
+// 育儿体系：按月龄找大阶段（孕期归入 0–1 岁）
+const sysStageFor = m => K.system.stages.find(s => m >= s.from && m < s.to) || (m >= 216 ? null : K.system.stages[0]);
+async function myReading() { const me = await kvGet('me'); return Object.fromEntries(list('reading').filter(r => r.member_id === me).map(r => [r.book_id, r])); }
+function familyReading() { const out = {}; list('reading').forEach(r => { (out[r.book_id] = out[r.book_id] || []).push({ ...r, who: memberName(r.member_id) }); }); return out; }
 const childById = id => getItem(PATH.child(id)) || fail('找不到这个孩子的档案');
 const withAge = c => { const m = ageMonths(c.birth_date); return { ...c, months: m, ageLabel: ageLabel(m) }; };
 const memberName = id => getItem(PATH.member(id))?.display_name || '';
@@ -241,6 +246,16 @@ on('PUT', /^\/api\/children\/(\w+)$/, async ([id], b) => { const c = childById(i
 
 on('GET', /^\/api\/knowledge$/, async () => knowledge());
 
+on('GET', /^\/api\/system$/, async (p, b, q) => {
+  await knowledge(); const c = q.child && getItem(PATH.child(q.child)); const m = c ? ageMonths(c.birth_date) : null;
+  return { system: K.system, current: m == null ? null : sysStageFor(m)?.id, months: m, reading: await myReading(), family: familyReading() };
+});
+on('POST', /^\/api\/reading$/, async (p, b) => {
+  const me = await kvGet('me'); if (!b.book_id) fail('缺少书目');
+  const path = PATH.reading(me, b.book_id); const cur = getItem(path) || {};
+  if (b.status === '') return del(path);
+  await put('reading', path, { ...cur, member_id: me, book_id: b.book_id, status: b.status ?? cur.status ?? 'want', note: b.note ?? cur.note ?? '', at: now() });
+});
 on('GET', /^\/api\/dashboard$/, async (p, b, q) => {
   await knowledge(); const c = childById(q.child); const m = ageMonths(c.birth_date); const stage = stageFor(m);
   const pendingChecks = warningGroups().filter(g => g.age <= Math.max(m, 0) + 0.5).map(g => {
@@ -257,6 +272,8 @@ on('GET', /^\/api\/dashboard$/, async (p, b, q) => {
     recent: sorted.slice(0, 6).map(r => presentRecord(r, c, m)),
     counts: { records: recs.length, firsts: recs.filter(r => r.type === 'first').length, consults: list('consult').filter(x => x.child_id === c.id).length, streakWeeks: new Set(list('action').filter(a => a.child_id === c.id && a.done).map(a => a.week)).size },
     lastBackup: (await kvGet('lastSync')) ? { at: await kvGet('lastSync') } : null,
+    system: (() => { const st = sysStageFor(m); return st && { stage: st, books: [...st.learn.read, ...st.learn.optional].map(id => K.system.books.find(b => b.id === id)).filter(Boolean) }; })(),
+    reading: await myReading(),
   };
 });
 on('POST', /^\/api\/actions\/([\w-]+)\/done$/, async ([id], b) => {
@@ -407,7 +424,7 @@ const Sync = {
       const tree = await this.gh('GET', `git/trees/${commit.tree.sha}?recursive=1`);
       // 拉取
       for (const e of tree.tree.filter(x => x.type === 'blob')) {
-        if (e.path.endsWith('.json') && /^(family|children|records|measures|checks|actions|consults|summaries)\//.test(e.path)) {
+        if (e.path.endsWith('.json') && /^(family|children|records|measures|checks|actions|consults|summaries|reading)\//.test(e.path)) {
           const local = MEM.get(e.path);
           if (local && local.remoteSha === e.sha) continue;
           const blob = await this.gh('GET', `git/blobs/${e.sha}`);
