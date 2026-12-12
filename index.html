@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>育儿成长理论库 · growth-theory</title>
-<!-- 版本：v1.2 2026-12-12 侧栏加成长顾问入口 · v1.1 新增产品开发文档页 · v1.0 2026-12-12 首版：内容全部实时读取仓库内 md / csv -->
+<!-- 版本：v1.3 2026-12-12 新增育儿体系页（读 content/system.json） · v1.2 侧栏加成长顾问入口 · v1.1 新增产品开发文档页 · v1.0 2026-12-12 首版：内容全部实时读取仓库内 md / csv -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Noto+Sans+SC:wght@400;600;700;900&display=swap" rel="stylesheet">
 <script src="marked.min.js"></script>
@@ -145,9 +145,9 @@ a{color:var(--accent)}
 <script>
 // ===1 CONFIG===
 const CONFIG={
-  version:'站点 v1.2',
+  version:'站点 v1.3',
   store:'gt.v1',
-  files:{skeleton:'01-理论骨架.md',cards:'02-理论卡.md',stages:'03-阶段地图.md',evidence:'04-证据分级.md',myths:'05-误区与黑话.md',mapping:'06-系统映射.md',path:'07-30天学习路径.md',log:'CHANGELOG.md',readme:'README.md',csv:'evidence.csv',product:'docs/产品开发文档.md'},
+  files:{skeleton:'01-理论骨架.md',cards:'02-理论卡.md',stages:'03-阶段地图.md',evidence:'04-证据分级.md',myths:'05-误区与黑话.md',mapping:'06-系统映射.md',path:'07-30天学习路径.md',log:'CHANGELOG.md',readme:'README.md',csv:'evidence.csv',product:'docs/产品开发文档.md',system:'content/system.json'},
   // 阶段只定义年龄边界和 md 里的标题前缀，内容全部从 03-阶段地图.md 读取
   stages:[{max:12,key:'0–1 岁'},{max:36,key:'1–3 岁'},{max:72,key:'3–6 岁'},{max:144,key:'6–12 岁'},{max:216,key:'12–18 岁'}],
   grades:{A:{label:'A 强',cls:'bb'},B:{label:'B 中',cls:'bl'},C:{label:'C 弱/理论',cls:'bp'},X:{label:'X 已修正',cls:'br'}},
@@ -157,6 +157,7 @@ const CONFIG={
     {id:'path',name:'30天路径',ico:'🗓️',grp:'使用'},
     {id:'myths',name:'误区闪卡',ico:'🃏',grp:'使用'},
     {id:'check',name:'爆文五问',ico:'🔎',grp:'使用'},
+    {id:'system',name:'育儿体系（总览）',ico:'🌳',grp:'学习'},
     {id:'skeleton',name:'理论骨架',ico:'🧭',grp:'学习',file:'skeleton'},
     {id:'cards',name:'理论卡',ico:'📇',grp:'学习',file:'cards'},
     {id:'stages',name:'阶段地图',ico:'🗺️',grp:'学习',file:'stages'},
@@ -300,6 +301,18 @@ const VIEWS={
       ${qs.map((q,i)=>`<label class="chk ${S.ck[i]?'':''}"><input type="checkbox" data-ck="${i}" ${S.ck[i]?'checked':''}><span>${render(q).replace(/<\/?div[^>]*>|<\/?p>/g,'')}</span></label>`).join('')}
       <div class="toolbar" style="margin-top:14px"><span class="badge ${verdict[0]}" style="font-size:13px;padding:5px 14px">${yes} / ${qs.length} · ${verdict[1]}</span><span class="grow"></span><button class="btn" data-act="ckreset">清空，拆下一篇</button></div>
     </div>`;
+  },
+  async system(){
+    const S2=JSON.parse(await load('system'));const g={A:['bb','A 证据强'],B:['bl','B 证据中'],C:['bp','C 经验/理论'],X:['br','X 被高估'],'官方':['bb','官方指南']};
+    const gb=x=>`<span class="badge ${(g[x]||['bg'])[0]}">${(g[x]||[0,x])[1]}</span>`;const bk=id=>S2.books.find(b=>b.id===id);
+    return `<div class="card"><div class="cap">${esc(S2.intro.why)}</div><div class="cap">想按孩子年龄使用、记录读书进度：<a href="app/">打开成长顾问</a></div></div>
+    <div class="card">${head(1,'六层主干')}<div class="g2">${S2.overview.layers.map(l=>`<div><b>${l.n}. ${esc(l.name)}</b>（${esc(l.q)}）<div class="cap">${esc(l.text)}</div></div>`).join('')}</div>
+      <div style="margin-top:10px"><b>${esc(S2.overview.core.name)}</b><div class="cap">${esc(S2.overview.core.text)}</div></div>
+      <div><b>四条护栏</b><ol style="padding-left:20px;font-size:13px">${S2.overview.guardrails.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></div>
+    <div class="card">${head(2,'阶段路线：每个阶段做什么、学什么')}<div class="tbl-wrap"><table class="tbl"><tr><th>阶段</th><th>核心任务</th><th>父母要学</th><th>必读</th><th>选读</th></tr>
+      ${S2.stages.map(x=>`<tr><td><b>${esc(x.key)}</b><div class="cap">${esc(x.front)}</div></td><td>${esc(x.task)}</td><td>${esc(x.learn.what)}</td><td>${x.learn.read.map(id=>esc(bk(id).title.split('：')[0])).join('<br>')}</td><td>${x.learn.optional.map(id=>esc(bk(id).title.split('：')[0])).join('<br>')}</td></tr>`).join('')}</table></div></div>
+    <div class="card">${head(3,'理论库',S2.theories.length+' 个')}${S2.theories.map(t=>`<div style="padding:8px 0;border-bottom:1px solid var(--line-soft)"><b>${esc(t.name)}</b> ${gb(t.grade)} <span class="cap">${esc(t.people)} · ${esc(t.ages)}</span><div style="font-size:13px">${esc(t.core)}</div><div class="cap">怎么做：${t.doing.map(esc).join('；')}</div></div>`).join('')}</div>
+    <div class="card">${head(4,'书单与读书卡',S2.books.length+' 本 · 观点为成长顾问自行提炼')}${S2.books.map(b=>`<div style="padding:10px 0;border-bottom:1px solid var(--line-soft)"><b>${b.type==='official'?'📄':'📖'} ${esc(b.title)}</b> ${gb(b.grade)}<div class="cap">${b.original?esc(b.original)+' · ':''}${esc(b.author)} · ${esc(b.cn)}${b.url?` · <a href="${esc(b.url)}" target="_blank" rel="noopener">免费阅读</a>`:''}</div><div style="font-size:13px">${esc(b.core)}</div><div class="cap"><b>核心观点：</b>${b.ideas.map(esc).join('；')}</div><div class="cap"><b>在家怎么用：</b>${b.use.map(esc).join('；')}</div><div class="cap" style="color:var(--amber-text)"><b>局限：</b>${esc(b.limits)}</div></div>`).join('')}</div>`;
   },
   async evidence(){
     const rows=await evidenceRows();const f=S.ef||'全部',q=(S.eq||'').toLowerCase();
