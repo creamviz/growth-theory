@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v0.3 · 2026-12-12
+
+- 新增 `docs/产品开发文档.md`（v2.0 设计稿）：统一体系框架（育人目标 → 发展领域 → 阶段 → 培养机制 → 证据 → 护栏），确定本仓库为内容中台 + 学习站 + 应用前端，家庭数据存私有仓库 growth-data，本地优先 + GitHub 同步
+- 网站新增「产品开发文档」页
+
 ## v0.2 · 2026-12-12
 
 - 仓库改为公开，开启 GitHub Pages：https://creamviz.github.io/growth-theory/
